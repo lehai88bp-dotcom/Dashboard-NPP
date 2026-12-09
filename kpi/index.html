@@ -127,6 +127,21 @@ svg{display:block;width:100%;height:auto}
   body{background:#fff} header.top{background:var(--navy)!important;-webkit-print-color-adjust:exact}
   .card{break-inside:avoid}
 }
+
+.tabs{display:flex;gap:8px;margin:16px 0 4px;flex-wrap:wrap}
+.tab{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:13px;font-weight:650;color:#42566e;cursor:pointer}
+.tab:hover{border-color:#b9cbe4}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.gbox{background:#f7fafd;border:1px solid var(--line);border-top:4px solid #ccc;border-radius:12px;padding:12px 14px}
+.gname{font-size:12px;color:var(--muted);font-weight:700}
+.gval{font-size:22px;font-weight:750;margin:4px 0}
+.gval small{font-size:12px;font-weight:600;color:var(--muted)}
+.gmeta{font-size:11.5px;color:var(--muted)}
+.gbar{height:6px;background:#e8eef7;border-radius:4px;margin-top:8px;overflow:hidden}
+.gbar>div{height:100%;border-radius:4px}
+@media(max-width:1080px){.grid3{grid-template-columns:1fr}}
+@media print{.tabs{display:none}}
 </style>
 </head>
 <body>
@@ -136,14 +151,11 @@ svg{display:block;width:100%;height:auto}
     <div class="brand">
       <div class="logo">HCMP4</div>
       <div>
-        <h1>Dashboard KPI khu vực</h1>
+        <h1>Dashboard theo dõi kinh doanh NPP</h1>
         <p class="sub">NPP <b id="hNpp">—</b> · Khu vực <b id="hRegion">—</b> · Kỳ <b id="hPeriod">—</b> · cập nhật 09/12/2026</p>
       </div>
     </div>
     <div class="controls">
-      <label class="ctrl">Nhân viên
-        <select id="fSS"></select>
-      </label>
       <label class="ctrl">Chỉ tiêu tháng (thùng)
         <input id="target" type="number" step="100" min="0" placeholder="vd 150000">
       </label>
@@ -154,74 +166,110 @@ svg{display:block;width:100%;height:auto}
     </div>
   </header>
 
-  <section class="cards" id="cards"></section>
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-tab="npp">🏠 Tổng NPP</button>
+    <button class="tab" data-tab="ss">👤 SS</button>
+    <button class="tab" data-tab="cat">📦 Sản lượng ngành hàng &amp; Bao phủ</button>
+  </nav>
 
-  <section class="chips" id="chips"></section>
+  <!-- ============ TAB 1: TỔNG NPP ============ -->
+  <section id="tab-npp">
+    <section class="cards" id="cardsNpp"></section>
+    <section class="chips" id="chipsNpp"></section>
 
-  <section class="card target" id="targetPanel">
-    <div>
-      <div class="cardhead"><h3>Tiến độ chỉ tiêu tháng <span class="scope">· nhập chỉ tiêu thùng để tính</span></h3></div>
-      <div class="tline"><span id="tLeft">—</span><span id="tRight">—</span></div>
-      <div class="prog"><div class="fill" id="tFill" style="width:0%"></div><div class="mark" id="tMark" style="left:0%"></div></div>
-      <div class="tgrid">
-        <div><span>Đã đạt</span><b id="tDone">—</b></div>
-        <div><span>Dự báo cuối tháng</span><b id="tForecast">—</b></div>
-        <div><span>Cần mỗi ngày còn lại</span><b id="tNeed">—</b></div>
+    <section class="card target">
+      <div>
+        <div class="cardhead"><h3>Tiến độ chỉ tiêu tháng <span class="scope">· nhập chỉ tiêu thùng để tính</span></h3></div>
+        <div class="tline"><span id="tLeft">—</span><span id="tRight">—</span></div>
+        <div class="prog"><div class="fill" id="tFill" style="width:0%"></div><div class="mark" id="tMark" style="left:0%"></div></div>
+        <div class="tgrid">
+          <div><span>Đã đạt</span><b id="tDone">—</b></div>
+          <div><span>Dự báo cuối tháng</span><b id="tForecast">—</b></div>
+          <div><span>Cần mỗi ngày còn lại</span><b id="tNeed">—</b></div>
+        </div>
       </div>
-    </div>
-    <div>
-      <div class="cardhead"><h3>Thùng giao theo ngày <span class="scope" id="trendScope">· toàn NPP</span></h3></div>
-      <div id="trend"></div>
-    </div>
+      <div>
+        <div class="cardhead"><h3>Thùng giao theo ngày <span class="scope">· toàn NPP</span></h3></div>
+        <div id="trend"></div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card col-4">
+        <div class="cardhead"><h3>Cơ cấu ngành hàng</h3><span class="scope">· thùng · toàn NPP</span></div>
+        <div class="donutwrap"><div id="catDonut" style="width:150px;flex:0 0 150px"></div><div class="legend" id="catLegend"></div></div>
+      </div>
+      <div class="card col-4">
+        <div class="cardhead"><h3>Kênh bán</h3><span class="scope">· thùng · toàn NPP</span></div>
+        <div class="donutwrap"><div id="routeDonut" style="width:150px;flex:0 0 150px"></div><div class="legend" id="routeLegend"></div></div>
+      </div>
+      <div class="card col-4">
+        <div class="cardhead"><h3>Phân khúc khách hàng</h3><span class="scope">· thùng · toàn NPP</span></div>
+        <div class="bars" id="segBars"></div>
+        <div class="tip" style="margin-top:8px">A–E là phân hạng khách của công ty (A lớn nhất). Cột: tỷ trọng thùng từng hạng.</div>
+      </div>
+      <div class="card col-6">
+        <div class="cardhead"><h3>Xếp hạng nhân viên theo thùng</h3><span class="scope">đơn vị: thùng</span></div>
+        <div class="bars" id="ssRankNpp"></div>
+      </div>
+      <div class="card col-6">
+        <div class="cardhead"><h3>Điểm cần chú ý</h3><span class="scope">từ dữ liệu kỳ này</span></div>
+        <div id="alertsNpp" class="alist"></div>
+      </div>
+    </section>
   </section>
 
-  <section class="grid">
-    <div class="card col-4">
-      <div class="cardhead"><h3>Cơ cấu ngành hàng <span class="scope" id="catScope">· toàn NPP</span></h3></div>
-      <div class="donutwrap"><div id="catDonut" style="width:150px;flex:0 0 150px"></div><div class="legend" id="catLegend"></div></div>
-    </div>
+  <!-- ============ TAB 2: SS ============ -->
+  <section id="tab-ss" hidden>
+    <section class="cards" id="cardsSS"></section>
 
-    <div class="card col-4">
-      <div class="cardhead"><h3>Xếp hạng nhân viên theo thùng</h3><span class="scope">đơn vị: thùng</span></div>
-      <div class="bars" id="ssRank"></div>
-    </div>
+    <section class="grid" style="margin-top:16px">
+      <div class="card col-6">
+        <div class="cardhead"><h3>Xếp hạng SS theo thùng</h3><span class="scope">thùng / kỳ</span></div>
+        <div class="bars" id="ssRankFull"></div>
+      </div>
+      <div class="card col-6">
+        <div class="cardhead"><h3>Thùng / khách theo SS</h3><span class="scope">quy mô khách của từng người</span></div>
+        <div class="bars" id="ssPerCust"></div>
+      </div>
+      <div class="card col-12">
+        <div class="cardhead"><h3>So sánh 3 nhóm bán</h3><span class="scope">WS · Presell · AFH</span></div>
+        <div class="grid3" id="groupBoxes"></div>
+      </div>
+      <div class="card col-12">
+        <div class="cardhead"><h3>Chi tiết theo nhân viên bán hàng</h3>
+          <span class="scope">bấm tiêu đề cột để sắp xếp · chỉ tính đơn Confirmed</span></div>
+        <div style="overflow:auto"><table id="tbl"></table></div>
+      </div>
+    </section>
+  </section>
 
-    <div class="card col-4">
-      <div class="cardhead"><h3>Kênh bán <span class="scope">· toàn NPP</span></h3></div>
-      <div class="donutwrap"><div id="routeDonut" style="width:150px;flex:0 0 150px"></div><div class="legend" id="routeLegend"></div></div>
-    </div>
+  <!-- ============ TAB 3: NGÀNH HÀNG & BAO PHỦ ============ -->
+  <section id="tab-cat" hidden>
+    <section class="cards" id="cardsCat"></section>
 
-    <div class="card col-4">
-      <div class="cardhead"><h3>Top nhãn hàng <span class="scope">· toàn NPP</span></h3></div>
-      <div class="bars" id="brandBars"></div>
-    </div>
-
-    <div class="card col-4">
-      <div class="cardhead"><h3>Phân khúc khách hàng <span class="scope" id="segScope">· toàn NPP</span></h3></div>
-      <div class="bars" id="segBars"></div>
-      <div class="tip" id="segTip" style="margin-top:8px"></div>
-    </div>
-
-    <div class="card col-4">
-      <div class="cardhead"><h3>Top sản phẩm <span class="scope">· toàn NPP</span></h3></div>
-      <div class="bars" id="skuBars"></div>
-    </div>
-
-    <div class="card col-6">
-      <div class="cardhead"><h3>Top phường / xã theo thùng <span class="scope">· toàn NPP</span></h3></div>
-      <div class="bars" id="areaBars"></div>
-    </div>
-
-    <div class="card col-6">
-      <div class="cardhead"><h3>Điểm cần chú ý</h3><span class="scope">từ dữ liệu kỳ này</span></div>
-      <div id="alerts" class="alist"></div>
-    </div>
-
-    <div class="card col-12">
-      <div class="cardhead"><h3>Chi tiết theo nhân viên bán hàng</h3>
-        <span class="scope">bấm tiêu đề cột để sắp xếp · chỉ tính đơn Confirmed</span></div>
-      <div style="overflow:auto"><table id="tbl"></table></div>
-    </div>
+    <section class="grid" style="margin-top:16px">
+      <div class="card col-4">
+        <div class="cardhead"><h3>Cơ cấu ngành hàng</h3><span class="scope">· thùng</span></div>
+        <div class="donutwrap"><div id="catDonut2" style="width:150px;flex:0 0 150px"></div><div class="legend" id="catLegend2"></div></div>
+      </div>
+      <div class="card col-4">
+        <div class="cardhead"><h3>Top nhãn hàng</h3><span class="scope">· thùng</span></div>
+        <div class="bars" id="brandBars2"></div>
+      </div>
+      <div class="card col-4">
+        <div class="cardhead"><h3>Top sản phẩm</h3><span class="scope">· thùng</span></div>
+        <div class="bars" id="skuBars2"></div>
+      </div>
+      <div class="card col-8">
+        <div class="cardhead"><h3>Top phường / xã theo thùng</h3><span class="scope">· độ phủ địa bàn</span></div>
+        <div class="bars" id="areaBars2"></div>
+      </div>
+      <div class="card col-4">
+        <div class="cardhead"><h3>Chỉ số bao phủ</h3><span class="scope">từ dữ liệu kỳ này</span></div>
+        <div id="covBox" class="alist"></div>
+      </div>
+    </section>
   </section>
 
   <footer>
@@ -234,62 +282,91 @@ svg{display:block;width:100%;height:auto}
 const DATA = {"meta": {"region": "VN1HMPA04", "npp": "HOAI PHONG KCUONG", "from": "2026-12-01", "to": "2026-12-08", "days": 7, "dates": ["01/12", "02/12", "03/12", "04/12", "05/12", "07/12", "08/12"]}, "total": {"v": 32303.208333333, "qty_order": 32368.208333333, "orders": 1152, "customers": 989, "per_cust": 32.662495786989886, "per_order": 28.04097945601823, "fill_pct": 99.79918567215516, "offroute_v": 11340.0, "offroute_pct": 35.104872194067774, "sku": 121}, "daily": [{"v": 17.0, "qty_order": 17.0, "orders": 1, "customers": 1, "per_cust": 17.0, "per_order": 17.0, "fill_pct": 100.0, "offroute_v": 17.0, "offroute_pct": 100.0, "sku": 8, "date": "01/12", "iso": "2026-12-01"}, {"v": 4077.0, "qty_order": 4077.0, "orders": 188, "customers": 178, "per_cust": 22.90449438202247, "per_order": 21.68617021276596, "fill_pct": 100.0, "offroute_v": 1072.0, "offroute_pct": 26.293843512386562, "sku": 75, "date": "02/12", "iso": "2026-12-02"}, {"v": 4628.0, "qty_order": 4628.0, "orders": 210, "customers": 198, "per_cust": 23.373737373737374, "per_order": 22.038095238095238, "fill_pct": 100.0, "offroute_v": 1471.0, "offroute_pct": 31.7847882454624, "sku": 77, "date": "03/12", "iso": "2026-12-03"}, {"v": 5067.0, "qty_order": 5083.0, "orders": 196, "customers": 185, "per_cust": 27.38918918918919, "per_order": 25.852040816326532, "fill_pct": 99.68522526067282, "offroute_v": 936.0, "offroute_pct": 18.47246891651865, "sku": 71, "date": "04/12", "iso": "2026-12-04"}, {"v": 6500.0, "qty_order": 6519.0, "orders": 200, "customers": 183, "per_cust": 35.51912568306011, "per_order": 32.5, "fill_pct": 99.70854425525387, "offroute_v": 2669.0, "offroute_pct": 41.06153846153846, "sku": 69, "date": "05/12", "iso": "2026-12-05"}, {"v": 6603.0, "qty_order": 6615.0, "orders": 183, "customers": 174, "per_cust": 37.94827586206897, "per_order": 36.08196721311475, "fill_pct": 99.81859410430839, "offroute_v": 2972.0, "offroute_pct": 45.00984401029835, "sku": 63, "date": "07/12", "iso": "2026-12-07"}, {"v": 5411.208333333, "qty_order": 5429.208333333, "orders": 174, "customers": 165, "per_cust": 32.7952020202, "per_order": 31.098898467431034, "fill_pct": 99.66845995042246, "offroute_v": 2203.0, "offroute_pct": 40.71179419261198, "sku": 69, "date": "08/12", "iso": "2026-12-08"}], "ss": [{"v": 9477.0, "qty_order": 9483.0, "orders": 84, "customers": 41, "per_cust": 231.14634146341464, "per_order": 112.82142857142857, "fill_pct": 99.93672888326479, "offroute_v": 3356.0, "offroute_pct": 35.41205022686504, "sku": 45, "name": "Nguyễn Thanh Tú", "type": "SPVBWholesale", "daily": [0.0, 1181.0, 1241.0, 1828.0, 1609.0, 1763.0, 1855.0], "cat": {"CSD": 4542.0, "ENERGY": 1495.0, "JUICE": 35.0, "JUICY MILK": 3.0, "POSM L2": 0.0, "SPO": 246.0, "TEA": 2406.0, "WATER": 750.0}, "seg": {"A": 185.0, "B": 1874.0, "C": 3460.0, "D": 3958.0}}, {"v": 4500.0, "qty_order": 4500.0, "orders": 53, "customers": 32, "per_cust": 140.625, "per_order": 84.90566037735849, "fill_pct": 100.0, "offroute_v": 1523.0, "offroute_pct": 33.84444444444444, "sku": 36, "name": "Nguyễn Trung Hiếu", "type": "SPVBWholesale", "daily": [0.0, 281.0, 404.0, 1073.0, 911.0, 1233.0, 598.0], "cat": {"CSD": 1703.0, "ENERGY": 889.0, "JUICE": 38.0, "SPO": 121.0, "TEA": 580.0, "WATER": 1169.0}, "seg": {"C": 2018.0, "D": 2364.0, "E": 118.0}}, {"v": 3876.0, "qty_order": 3876.0, "orders": 27, "customers": 18, "per_cust": 215.33333333333334, "per_order": 143.55555555555554, "fill_pct": 100.0, "offroute_v": 3876.0, "offroute_pct": 100.0, "sku": 42, "name": "Trần Hữu Phúc", "type": "AFH Hunting", "daily": [0.0, 225.0, 515.0, 85.0, 1512.0, 834.0, 705.0], "cat": {"CSD": 1351.0, "ENERGY": 970.0, "JUICE": 72.0, "JUICY MILK": 34.0, "SPO": 207.0, "TEA": 413.0, "WATER": 829.0}, "seg": {"A": 3686.0, "B": 40.0, "C": 15.0, "E": 135.0}}, {"v": 2066.0, "qty_order": 2069.0, "orders": 105, "customers": 94, "per_cust": 21.97872340425532, "per_order": 19.676190476190477, "fill_pct": 99.85500241662639, "offroute_v": 537.0, "offroute_pct": 25.992255566311712, "sku": 65, "name": "Nguyễn Tăng Thái", "type": "Presell", "daily": [0.0, 276.0, 381.0, 171.0, 435.0, 544.0, 259.0], "cat": {"CSD": 941.0, "ENERGY": 544.0, "JUICE": 16.0, "JUICY MILK": 6.0, "POSM L2": 0.0, "SPO": 46.0, "TEA": 253.0, "WATER": 260.0}, "seg": {"A": 947.0, "B": 506.0, "C": 284.0, "D": 79.0, "E": 250.0}}, {"v": 1909.0, "qty_order": 1919.0, "orders": 124, "customers": 112, "per_cust": 17.044642857142858, "per_order": 15.39516129032258, "fill_pct": 99.47889525794685, "offroute_v": 261.0, "offroute_pct": 13.672079622839185, "sku": 54, "name": "Ngô Văn Điệp", "type": "Presell", "daily": [0.0, 402.0, 329.0, 309.0, 409.0, 259.0, 201.0], "cat": {"CSD": 869.0, "ENERGY": 411.0, "JUICE": 29.0, "JUICY MILK": 5.0, "POSM L2": 0.0, "SPO": 44.0, "TEA": 315.0, "WATER": 236.0}, "seg": {"A": 736.0, "B": 621.0, "C": 358.0, "D": 100.0, "E": 94.0}}, {"v": 1571.0, "qty_order": 1575.0, "orders": 105, "customers": 97, "per_cust": 16.195876288659793, "per_order": 14.961904761904762, "fill_pct": 99.74603174603175, "offroute_v": 257.0, "offroute_pct": 16.35900700190961, "sku": 62, "name": "Nguyễn Văn Chung", "type": "Presell", "daily": [0.0, 244.0, 463.0, 132.0, 167.0, 309.0, 256.0], "cat": {"CSD": 775.0, "ENERGY": 280.0, "JUICE": 19.0, "JUICY MILK": 6.0, "POSM L2": 0.0, "SPO": 53.0, "TEA": 187.0, "WATER": 251.0}, "seg": {"A": 730.0, "B": 345.0, "C": 294.0, "D": 140.0, "E": 62.0}}, {"v": 1412.0, "qty_order": 1417.0, "orders": 81, "customers": 74, "per_cust": 19.08108108108108, "per_order": 17.432098765432098, "fill_pct": 99.64714184897672, "offroute_v": 501.0, "offroute_pct": 35.48158640226629, "sku": 58, "name": "Nguyễn Văn Tân", "type": "Presell", "daily": [0.0, 168.0, 50.0, 177.0, 237.0, 429.0, 351.0], "cat": {"CSD": 425.0, "ENERGY": 152.0, "JUICE": 23.0, "JUICY MILK": 3.0, "POSM L2": 0.0, "SPO": 29.0, "TEA": 120.0, "WATER": 660.0}, "seg": {"A": 580.0, "B": 370.0, "C": 311.0, "D": 84.0, "E": 67.0}}, {"v": 1340.208333333, "qty_order": 1342.208333333, "orders": 106, "customers": 88, "per_cust": 15.229640151511363, "per_order": 12.64347484276415, "fill_pct": 99.85099183559429, "offroute_v": 400.0, "offroute_pct": 29.846106015863167, "sku": 60, "name": "Vương Hoàng Thi", "type": "Presell", "daily": [0.0, 340.0, 260.0, 139.0, 126.0, 223.0, 252.20833333299998], "cat": {"CSD": 645.0, "ENERGY": 191.0, "JUICE": 15.0, "JUICY MILK": 5.0, "POSM L2": 0.0, "SPO": 26.0, "TEA": 133.708333333, "WATER": 324.5}, "seg": {"A": 558.0, "B": 212.0, "C": 191.708333333, "D": 122.0, "E": 256.5}}, {"v": 1336.0, "qty_order": 1343.0, "orders": 93, "customers": 87, "per_cust": 15.35632183908046, "per_order": 14.365591397849462, "fill_pct": 99.47877885331347, "offroute_v": 113.0, "offroute_pct": 8.45808383233533, "sku": 56, "name": "Trần công minh", "type": "Presell", "daily": [0.0, 286.0, 26.0, 391.0, 270.0, 184.0, 179.0], "cat": {"COFFEE": 2.0, "CSD": 590.0, "ENERGY": 218.0, "JUICE": 21.0, "JUICY MILK": 6.0, "POSM L2": 0.0, "SPO": 25.0, "TEA": 153.0, "WATER": 321.0}, "seg": {"A": 376.0, "B": 324.0, "C": 389.0, "D": 131.0, "E": 116.0}}, {"v": 1331.0, "qty_order": 1339.0, "orders": 114, "customers": 98, "per_cust": 13.581632653061224, "per_order": 11.675438596491228, "fill_pct": 99.40253920836444, "offroute_v": 154.0, "offroute_pct": 11.570247933884298, "sku": 57, "name": "Lê Hoàng Nhân", "type": "Presell", "daily": [0.0, 303.0, 217.0, 143.0, 172.0, 306.0, 190.0], "cat": {"CSD": 638.0, "ENERGY": 264.0, "JUICE": 13.0, "JUICY MILK": 7.0, "POSM L2": 0.0, "SPO": 46.0, "TEA": 171.0, "WATER": 192.0}, "seg": {"A": 388.0, "B": 570.0, "C": 218.0, "D": 54.0, "E": 101.0}}, {"v": 1272.0, "qty_order": 1280.0, "orders": 95, "customers": 88, "per_cust": 14.454545454545455, "per_order": 13.389473684210527, "fill_pct": 99.375, "offroute_v": 170.0, "offroute_pct": 13.364779874213836, "sku": 61, "name": "Phan Công Tính", "type": "Presell", "daily": [17.0, 103.0, 268.0, 227.0, 318.0, 126.0, 213.0], "cat": {"CSD": 515.0, "ENERGY": 295.0, "JUICE": 11.0, "JUICY MILK": 4.0, "POSM L2": 0.0, "SPO": 50.0, "TEA": 141.0, "WATER": 256.0}, "seg": {"A": 363.0, "B": 399.0, "C": 267.0, "D": 106.0, "E": 137.0}}, {"v": 1226.0, "qty_order": 1235.0, "orders": 90, "customers": 87, "per_cust": 14.091954022988507, "per_order": 13.622222222222222, "fill_pct": 99.27125506072875, "offroute_v": 156.0, "offroute_pct": 12.72430668841762, "sku": 65, "name": "Dương Công Minh", "type": "Presell", "daily": [0.0, 163.0, 230.0, 220.0, 189.0, 293.0, 131.0], "cat": {"CSD": 527.0, "ENERGY": 187.0, "JUICE": 22.0, "JUICY MILK": 2.0, "POSM L2": 0.0, "SPO": 44.0, "TEA": 157.0, "WATER": 287.0}, "seg": {"A": 315.0, "B": 363.0, "C": 259.0, "D": 92.0, "E": 197.0}}, {"v": 987.0, "qty_order": 990.0, "orders": 75, "customers": 73, "per_cust": 13.520547945205479, "per_order": 13.16, "fill_pct": 99.69696969696969, "offroute_v": 36.0, "offroute_pct": 3.64741641337386, "sku": 66, "name": "Biện Văn Tài", "type": "Presell", "daily": [0.0, 105.0, 244.0, 172.0, 145.0, 100.0, 221.0], "cat": {"CSD": 434.0, "ENERGY": 180.0, "JUICE": 38.0, "JUICY MILK": 8.0, "POSM L2": 0.0, "SPO": 43.0, "TEA": 134.0, "WATER": 150.0}, "seg": {"A": 290.0, "B": 240.0, "C": 215.0, "D": 85.0, "E": 157.0}}], "cat": [{"k": "CSD", "v": 13955.0, "orders": 889, "customers": 808}, {"k": "ENERGY", "v": 6076.0, "orders": 696, "customers": 647}, {"k": "WATER", "v": 5685.5, "orders": 516, "customers": 471}, {"k": "TEA", "v": 5163.708333333, "orders": 519, "customers": 493}, {"k": "SPO", "v": 980.0, "orders": 288, "customers": 276}, {"k": "JUICE", "v": 352.0, "orders": 142, "customers": 141}, {"k": "JUICY MILK", "v": 89.0, "orders": 45, "customers": 44}, {"k": "COFFEE", "v": 2.0, "orders": 1, "customers": 1}, {"k": "POSM L2", "v": 0.0, "orders": 65, "customers": 65}], "brand": [{"k": "PEPSI", "v": 10042.0, "orders": 827, "customers": 764}, {"k": "AQUAFINA", "v": 5661.0, "orders": 510, "customers": 466}, {"k": "STING", "v": 5275.0, "orders": 619, "customers": 581}, {"k": "TEA+", "v": 5163.708333333, "orders": 519, "customers": 493}, {"k": "MIRINDA", "v": 2528.0, "orders": 398, "customers": 376}, {"k": "7UP", "v": 1356.0, "orders": 305, "customers": 292}, {"k": "REVIVE", "v": 980.0, "orders": 288, "customers": 276}, {"k": "BOSS", "v": 427.0, "orders": 153, "customers": 150}, {"k": "ROCKSTAR", "v": 376.0, "orders": 65, "customers": 64}, {"k": "TWISTER", "v": 352.0, "orders": 142, "customers": 141}], "seg": [{"k": "A", "v": 9154.0, "orders": 204, "customers": 162}, {"k": "C", "v": 8279.708333333, "orders": 282, "customers": 257}, {"k": "D", "v": 7315.0, "orders": 236, "customers": 180}, {"k": "B", "v": 5864.0, "orders": 245, "customers": 225}, {"k": "E", "v": 1690.5, "orders": 185, "customers": 165}], "urban": [{"k": "2 - RURAL", "v": 24364.208333333, "orders": 846, "customers": 717}, {"k": "1 - URBAN", "v": 7929.0, "orders": 305, "customers": 271}, {"k": "3 - HIGHLAND", "v": 10.0, "orders": 1, "customers": 1}], "route": [{"k": "Presell", "v": 14450.208333333, "orders": 988, "customers": 898}, {"k": "SPVBWholesale", "v": 13977.0, "orders": 137, "customers": 73}, {"k": "AFH Hunting", "v": 3876.0, "orders": 27, "customers": 18}], "sku": [{"k": "Aquafina Chai nhựa 500x24", "v": 3469.0, "orders": 384, "customers": 362}, {"k": "Pepsi Chai nhựa 390x24 Lốc 6", "v": 3219.0, "orders": 229, "customers": 215}, {"k": "Tea+ Trà Ô Long Chai nhựa 450x24 Lốc 6", "v": 3038.0, "orders": 301, "customers": 289}, {"k": "Pepsi Lon 320x24 Lốc 6 - TẾT", "v": 2422.0, "orders": 219, "customers": 214}, {"k": "Sting Dâu tây đỏ Chai nhựa 330x24 Lốc 6 Tray - Bao bì mới", "v": 2213.0, "orders": 241, "customers": 233}, {"k": "Pepsi Chai nhựa 1500 - 6 chai", "v": 2054.0, "orders": 268, "customers": 262}, {"k": "Sting Dâu tây đỏ Lon 320x24 Lốc 6 - TẾT", "v": 1468.0, "orders": 186, "customers": 184}, {"k": "Pepsi Chai nhựa 300x24 Lốc 6 Tray", "v": 1468.0, "orders": 158, "customers": 152}, {"k": "Tea+ Trà Ô Long Chai nhựa 1000x12 Lốc 6", "v": 1089.0, "orders": 142, "customers": 138}, {"k": "Aquafina Chai nhựa 355x24", "v": 983.0, "orders": 44, "customers": 42}, {"k": "Aquafina Chai nhựa 1500x12", "v": 902.0, "orders": 178, "customers": 169}, {"k": "Tea+ Trà Ô Long Chai nhựa 320x24 Lốc 6", "v": 849.0, "orders": 134, "customers": 132}], "area": [{"k": "PX2770917068 - Phường An Tịnh", "v": 4138.0, "orders": 130, "customers": 112}, {"k": "PX2770915074 - Xã Phước Thạnh", "v": 4123.0, "orders": 93, "customers": 80}, {"k": "PX2770913096 - Xã Bến Cầu", "v": 3905.0, "orders": 153, "customers": 125}, {"k": "PX2770915070 - Phường Gia Lộc", "v": 3738.0, "orders": 163, "customers": 131}, {"k": "PX2770917067 - Phường Trảng Bàng", "v": 3691.0, "orders": 170, "customers": 154}, {"k": "PX2770915069 - Phường Gò Dầu", "v": 3445.0, "orders": 166, "customers": 144}, {"k": "XH1709045 - Xã Phước Đông", "v": 2877.0, "orders": 16, "customers": 10}, {"k": "PX2770913095 - Xã Long Thuận", "v": 2297.0, "orders": 75, "customers": 66}, {"k": "PX2770915073 - Xã Thạnh Đức", "v": 1662.208333333, "orders": 72, "customers": 62}, {"k": "PX2770917072 - Xã Phước Chỉ", "v": 743.0, "orders": 60, "customers": 59}], "alerts": {"open_qty": 7026.0, "open_orders": 232, "offroute_orders": 172, "offroute_v": 11340.0, "offroute_pct": 35.104872194067774, "cancelled": 11, "one_order": 861, "one_order_pct": 87.05763397371082, "one_order_v": 15618.208333333001, "new_outlets": 24, "km_qty": 65.0, "km_pct": 0.20121840322878354, "e_v": 1690.5, "e_pct": 5.233226317819362}};
 
 const nf = (v,d=0)=>Number(v).toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
-const fK = v => nf(v);
 const fPct = v => nf(v,1)+'%';
 const COLORS = ['#0b57d0','#00a3e0','#e4002b','#f5a623','#00b3a4','#7b61ff','#8bc34a','#cf6a92','#5b6b80'];
-
-let curSS = 'ALL', sortKey = 'v', sortDir = -1;
+const T = DATA.total, A = DATA.alerts;
 
 document.getElementById('hNpp').textContent = DATA.meta.npp;
 document.getElementById('hRegion').textContent = DATA.meta.region;
 document.getElementById('hPeriod').textContent =
   DATA.meta.from.split('-').reverse().join('/') + ' – ' + DATA.meta.to.split('-').reverse().join('/');
 
-const sel = document.getElementById('fSS');
-sel.innerHTML = '<option value="ALL">Tất cả nhân viên</option>' +
-  DATA.ss.map(s=>`<option value="${s.name}">${s.name}</option>`).join('');
-sel.addEventListener('change', ()=>{ curSS = sel.value; renderAll(); });
-
-function current(){
-  if(curSS==='ALL') return {total:DATA.total, daily:DATA.daily, cat:DATA.cat, seg:DATA.seg};
-  const s = DATA.ss.find(x=>x.name===curSS);
-  const daily = s.daily.map((v,i)=>({date:DATA.meta.dates[i], v:v}));
-  const cat = Object.entries(s.cat).map(([k,v])=>({k, v})).sort((a,b)=>b.v-a.v);
-  const seg = Object.entries(s.seg).map(([k,v])=>({k, v})).sort((a,b)=>a.k.localeCompare(b.k));
-  return {total:s, daily, cat, seg};
+/* ---------- tabs ---------- */
+function show(name){
+  document.querySelectorAll('#tabs .tab').forEach(b=>b.classList.toggle('on', b.dataset.tab===name));
+  ['npp','ss','cat'].forEach(k=>document.getElementById('tab-'+k).hidden = (k!==name));
+  if(location.hash !== '#'+name) history.replaceState(null,'','#'+name);
 }
+document.getElementById('tabs').addEventListener('click', e=>{
+  const b=e.target.closest('.tab'); if(b) show(b.dataset.tab);
+});
 
-function cards(t){
-  const items = [
-    {lbl:'Thùng thực giao', val:nf(t.v), unit:'thùng', hint:'Đặt hàng '+nf(t.qty_order)+' thùng · giao '+fPct(t.fill_pct), dot:'#0b57d0'},
-    {lbl:'Thùng / khách', val:nf(t.per_cust,1), unit:'thùng', hint:'Bình quân một khách mua trong kỳ', dot:'#00a3e0'},
-    {lbl:'Thùng / đơn', val:nf(t.per_order,1), unit:'thùng', hint:'Quy mô đơn bình quân', dot:'#00b3a4'},
-    {lbl:'Khách hàng mua', val:nf(t.customers), unit:'khách', hint:'Khách mới trong kỳ: '+DATA.alerts.new_outlets, dot:'#7b61ff'},
-    {lbl:'Số đơn hàng', val:nf(t.orders), unit:'đơn', hint:'BQ '+nf(t.customers/(t.orders||1),2)+' đơn/khách', dot:'#f5a623'},
-    {lbl:'Mặt hàng có bán', val:nf(t.sku), unit:'SKU', hint:'SKU phát sinh đơn trong kỳ', dot:'#e4002b'}
-  ];
-  document.getElementById('cards').innerHTML = items.map(i=>`
+/* ---------- cards ---------- */
+function cardSet(elId, items){
+  document.getElementById(elId).innerHTML = items.map(i=>`
     <div class="card kpi">
       <div class="lbl"><span><i class="dot" style="background:${i.dot}"></i> ${i.lbl}</span></div>
-      <div class="val">${i.val}<small>${i.unit}</small></div>
-      <div class="hint">${i.hint}</div>
+      <div class="val">${i.val}<small>${i.unit||''}</small></div>
+      <div class="hint">${i.hint||''}</div>
     </div>`).join('');
 }
+function renderCards(){
+  cardSet('cardsNpp', [
+    {lbl:'Thùng thực giao', val:nf(T.v), unit:'thùng', hint:'Đặt hàng '+nf(T.qty_order)+' thùng · giao '+fPct(T.fill_pct), dot:'#0b57d0'},
+    {lbl:'Thùng / khách', val:nf(T.per_cust,1), unit:'thùng', hint:'Bình quân một khách mua trong kỳ', dot:'#00a3e0'},
+    {lbl:'Thùng / đơn', val:nf(T.per_order,1), unit:'thùng', hint:'Quy mô đơn bình quân', dot:'#00b3a4'},
+    {lbl:'Khách hàng mua', val:nf(T.customers), unit:'khách', hint:'Khách mới trong kỳ: '+A.new_outlets, dot:'#7b61ff'},
+    {lbl:'Số đơn hàng', val:nf(T.orders), unit:'đơn', hint:'BQ '+nf(T.customers/(T.orders||1),2)+' đơn/khách', dot:'#f5a623'},
+    {lbl:'Mặt hàng có bán', val:nf(T.sku), unit:'SKU', hint:'SKU phát sinh đơn trong kỳ', dot:'#e4002b'}
+  ]);
 
-function chips(t){
-  const a = DATA.alerts;
-  const items = [
-    {t:'Đơn Open chờ xác nhận', v:a.open_orders+' đơn', s:nf(a.open_qty)+' thùng đặt', ic:'⏳', bg:'#fdf3e3', fg:'#96660f'},
-    {t:'Bán trái tuyến', v:fPct(a.offroute_pct), s:nf(a.offroute_v)+' thùng · '+a.offroute_orders+' đơn', ic:'⚠️', bg:'#fde8ec', fg:'#a81235'},
-    {t:'Khách chỉ mua 1 đơn', v:nf(a.one_order), s:fPct(a.one_order_pct)+' số khách · '+nf(a.one_order_v)+' thùng', ic:'👤', bg:'#e8f0fe', fg:'#1a56b8'},
-    {t:'Khách mới mở trong kỳ', v:nf(a.new_outlets), s:'nguồn: ngày mở mới', ic:'✨', bg:'#e6f6ec', fg:'#0f7a43'}
-  ];
-  const sc = curSS==='ALL' ? '' : ' · toàn NPP';
-  document.getElementById('chips').innerHTML = items.map(i=>`
-    <div class="chip"><div class="ic" style="background:${i.bg}">${i.ic}</div>
-      <div><b style="color:${i.fg}">${i.v}</b><span>${i.t} · ${i.s}${sc}</span></div></div>`).join('');
+  cardSet('cardsSS', [
+    {lbl:'Số SS', val:nf(DATA.ss.length), unit:'người', hint:'Presell '+DATA.ss.filter(s=>s.type==='Presell').length+' · WS '+DATA.ss.filter(s=>s.type==='SPVBWholesale').length+' · AFH '+DATA.ss.filter(s=>s.type==='AFH Hunting').length, dot:'#0b57d0'},
+    {lbl:'Thùng / SS', val:nf(T.v/DATA.ss.length), unit:'thùng', hint:'Bình quân mỗi nhân viên', dot:'#00a3e0'},
+    {lbl:'Khách / SS', val:nf(T.customers/DATA.ss.length,1), unit:'khách', hint:'Độ phủ khách bình quân', dot:'#00b3a4'},
+    {lbl:'Thùng / khách', val:nf(T.per_cust,1), unit:'thùng', hint:'Bình quân toàn khu vực', dot:'#7b61ff'},
+    {lbl:'SS dưới 1.000 thùng', val:nf(DATA.ss.filter(s=>s.v<1000).length), unit:'người', hint:'Cần kiểm tra tuyến / năng suất', dot:'#f5a623'},
+    {lbl:'Trái tuyến', val:fPct(A.offroute_pct), unit:'thùng', hint:'Tỷ trọng sản lượng bán ngoài tuyến', dot:'#e4002b'}
+  ]);
+
+  cardSet('cardsCat', [
+    {lbl:'Ngành hàng', val:nf(DATA.cat.filter(c=>c.v>0).length), unit:'ngành', hint:'CSD dẫn đầu với '+fPct(DATA.cat[0].v/T.v*100), dot:'#0b57d0'},
+    {lbl:'SKU có bán', val:nf(T.sku), unit:'SKU', hint:'Trên tổng danh mục đang kinh doanh', dot:'#00a3e0'},
+    {lbl:'Khách mua', val:nf(T.customers), unit:'khách', hint:'Khách mới: '+A.new_outlets, dot:'#00b3a4'},
+    {lbl:'Phường / xã có bán', val:nf(DATA.area.filter(a=>a.v>0).length), unit:'địa bàn', hint:'Địa bàn phát sinh đơn trong kỳ', dot:'#7b61ff'},
+    {lbl:'Thùng / khách', val:nf(T.per_cust,1), unit:'thùng', hint:'Quy mô khách bình quân', dot:'#f5a623'},
+    {lbl:'Khách mua 1 đơn', val:fPct(A.one_order_pct), unit:'khách', hint:'Rủi ro rơi khách sau kỳ', dot:'#e4002b'}
+  ]);
 }
 
+/* ---------- chips + alerts ---------- */
+function renderChips(){
+  const items = [
+    {t:'Đơn Open chờ xác nhận', v:A.open_orders+' đơn', s:nf(A.open_qty)+' thùng đặt', ic:'⏳', bg:'#fdf3e3', fg:'#96660f'},
+    {t:'Bán trái tuyến', v:fPct(A.offroute_pct), s:nf(A.offroute_v)+' thùng · '+A.offroute_orders+' đơn', ic:'⚠️', bg:'#fde8ec', fg:'#a81235'},
+    {t:'Khách chỉ mua 1 đơn', v:nf(A.one_order), s:fPct(A.one_order_pct)+' số khách · '+nf(A.one_order_v)+' thùng', ic:'👤', bg:'#e8f0fe', fg:'#1a56b8'},
+    {t:'Khách mới mở trong kỳ', v:nf(A.new_outlets), s:'nguồn: ngày mở mới', ic:'✨', bg:'#e6f6ec', fg:'#0f7a43'}
+  ];
+  document.getElementById('chipsNpp').innerHTML = items.map(i=>`
+    <div class="chip"><div class="ic" style="background:${i.bg}">${i.ic}</div>
+      <div><b style="color:${i.fg}">${i.v}</b><span>${i.t} · ${i.s}</span></div></div>`).join('');
+}
+function alertsPanel(elId){
+  const rows=[
+    {l:'Đơn Open chờ xác nhận', v:A.open_orders+' đơn · '+nf(A.open_qty)+' thùng', s:fPct(A.open_qty/T.v*100)+' so với thùng thực giao', p:'y'},
+    {l:'Bán trái tuyến', v:A.offroute_orders+' đơn · '+nf(A.offroute_v)+' thùng', s:fPct(A.offroute_pct)+' sản lượng kỳ', p:'r'},
+    {l:'Khách chỉ mua 1 đơn', v:nf(A.one_order)+' / '+nf(T.customers)+' khách', s:nf(A.one_order_v)+' thùng · '+fPct(A.one_order_pct)+' số khách', p:'r'},
+    {l:'Hàng khuyến mại tặng kèm', v:nf(A.km_qty)+' thùng', s:fPct(A.km_pct)+' sản lượng', p:'n'},
+    {l:'Khách hạng E', v:fPct(A.e_pct)+' sản lượng', s:nf(A.e_v)+' thùng từ phân khúc nhỏ nhất', p:'n'},
+    {l:'Đơn bị huỷ', v:A.cancelled+' dòng', s:'không tính vào kết quả', p:'n'},
+    {l:'Khách mới mở trong kỳ', v:nf(A.new_outlets)+' khách', s:'theo ngày mở mới', p:'g'}
+  ];
+  document.getElementById(elId).innerHTML = rows.map(r=>`
+    <div class="arow"><div><b>${r.l}</b><span>${r.s}</span></div>
+      <span class="pill ${r.p}">${r.v}</span></div>`).join('');
+}
+
+/* ---------- trend ---------- */
 function trend(rows){
   const W=600,H=200,pl=48,pr=52,pt=16,pb=28;
   const iw=W-pl-pr, ih=H-pt-pb;
@@ -324,6 +401,7 @@ function trend(rows){
     </div>`;
 }
 
+/* ---------- donut / bars ---------- */
 function donut(elId, legId, items, total){
   const el=document.getElementById(elId), lg=document.getElementById(legId);
   const big=[], rest=[];
@@ -348,33 +426,48 @@ function donut(elId, legId, items, total){
     <div class="row"><div class="l"><i class="dot" style="background:${COLORS[i%COLORS.length]}"></i><span>${it.k}</span></div>
       <b>${fPct(total?it.v/total*100:0)}</b></div>`).join('');
 }
-
 function bars(elId, items, fmt, opts={}){
   const max = Math.max(...items.map(i=>i.v),1);
-  document.getElementById(elId).innerHTML = items.map((it,i)=>`
-    <div class="bar ${opts.highlight===it.k?'sel':''}">
+  document.getElementById(elId).innerHTML = items.map(it=>`
+    <div class="bar">
       <div class="nm" title="${it.k}">${it.k}</div>
       <div class="tr"><div class="fl" style="width:${Math.max(it.v/max*100,1.5)}%"></div></div>
       <div class="vl">${fmt(it)}</div>
     </div>`).join('');
 }
 
-function alertsPanel(){
-  const a=DATA.alerts, T=DATA.total;
-  const rows=[
-    {l:'Đơn Open chờ xác nhận', v:a.open_orders+' đơn · '+nf(a.open_qty)+' thùng', s:fPct(a.open_qty/T.v*100)+' so với thùng thực giao', p:'y'},
-    {l:'Bán trái tuyến', v:a.offroute_orders+' đơn · '+nf(a.offroute_v)+' thùng', s:fPct(a.offroute_pct)+' sản lượng kỳ', p:'r'},
-    {l:'Khách chỉ mua 1 đơn', v:nf(a.one_order)+' / '+nf(T.customers)+' khách', s:nf(a.one_order_v)+' thùng · '+fPct(a.one_order_pct)+' số khách', p:'r'},
-    {l:'Hàng khuyến mại tặng kèm', v:nf(a.km_qty)+' thùng', s:fPct(a.km_pct)+' sản lượng', p:'n'},
-    {l:'Khách hạng E', v:fPct(a.e_pct)+' sản lượng', s:nf(a.e_v)+' thùng từ phân khúc nhỏ nhất', p:'n'},
-    {l:'Đơn bị huỷ', v:a.cancelled+' dòng', s:'không tính vào kết quả', p:'n'},
-    {l:'Khách mới mở trong kỳ', v:nf(a.new_outlets)+' khách', s:'theo ngày mở mới', p:'g'}
-  ];
-  document.getElementById('alerts').innerHTML = rows.map(r=>`
-    <div class="arow"><div><b>${r.l}</b><span>${r.s}</span></div>
-      <span class="pill ${r.p}">${r.v}</span></div>`).join('');
+/* ---------- groups ---------- */
+function groups(){
+  const box=document.getElementById('groupBoxes');
+  const meta={'SPVBWholesale':{n:'WS (Bán buôn)',c:'#0b57d0'},'Presell':{n:'Presell (Bán lẻ)',c:'#00a3e0'},'AFH Hunting':{n:'AFH',c:'#f5a623'}};
+  box.innerHTML = DATA.route.map(r=>{
+    const m = meta[r.k] || {n:r.k, c:'#5b6b80'};
+    return `<div class="gbox" style="border-top-color:${m.c}">
+      <div class="gname">${m.n}</div>
+      <div class="gval">${nf(r.v)} <small>thùng</small></div>
+      <div class="gmeta">${fPct(r.v/T.v*100)} sản lượng · ${nf(r.customers)} khách · ${nf(r.orders)} đơn</div>
+      <div class="gbar"><div style="width:${r.v/T.v*100}%;background:${m.c}"></div></div>
+    </div>`;
+  }).join('');
 }
 
+/* ---------- coverage ---------- */
+function coverage(){
+  const rows=[
+    {l:'Khách mua / ngày bán', v:nf(T.customers/DATA.meta.days,0)+' khách', p:'n'},
+    {l:'Khách mới mở trong kỳ', v:nf(A.new_outlets)+' khách', p:'g'},
+    {l:'Khách chỉ mua 1 đơn', v:fPct(A.one_order_pct), p:'r'},
+    {l:'Thùng / khách', v:nf(T.per_cust,1)+' thùng', p:'n'},
+    {l:'Số đơn / khách', v:nf(T.orders/T.customers,2), p:'n'},
+    {l:'Khách hạng A–B', v:fPct((DATA.seg.find(s=>s.k==='A').v+DATA.seg.find(s=>s.k==='B').v)/T.v*100), p:'n'},
+    {l:'Bán trái tuyến', v:fPct(A.offroute_pct), p:'r'}
+  ];
+  document.getElementById('covBox').innerHTML = rows.map(r=>`
+    <div class="arow"><div><b>${r.l}</b></div><span class="pill ${r.p}">${r.v}</span></div>`).join('');
+}
+
+/* ---------- table ---------- */
+let sortKey='v', sortDir=-1;
 function table(rows){
   const cols = [
     {k:'name', t:'Nhân viên', r:0},
@@ -405,20 +498,21 @@ function table(rows){
   });
 }
 
-function target(t){
+/* ---------- target ---------- */
+function target(){
   const ty=parseFloat(document.getElementById('target').value);
   const wd=Math.max(parseInt(document.getElementById('wd').value)||26,1);
   const el = id=>document.getElementById(id);
   if(!ty || ty<=0){
     el('tFill').style.width='0%'; el('tMark').style.display='none';
     el('tLeft').textContent='Chưa nhập chỉ tiêu thùng';
-    el('tRight').textContent='Dự báo: '+nf(t.v/DATA.meta.days*wd)+' thùng';
-    el('tDone').textContent=nf(t.v)+' thùng'; el('tForecast').textContent=nf(t.v/DATA.meta.days*wd)+' thùng';
+    el('tRight').textContent='Dự báo: '+nf(T.v/DATA.meta.days*wd)+' thùng';
+    el('tDone').textContent=nf(T.v)+' thùng'; el('tForecast').textContent=nf(T.v/DATA.meta.days*wd)+' thùng';
     el('tNeed').textContent='—'; return;
   }
-  const runDay=t.v/DATA.meta.days, fc=runDay*wd, pct=t.v/ty*100;
+  const runDay=T.v/DATA.meta.days, fc=runDay*wd, pct=T.v/ty*100;
   const elapsedPct = Math.min(100, DATA.meta.days/wd*100);
-  const need = (ty-t.v)/Math.max(wd-DATA.meta.days,1);
+  const need = (ty-T.v)/Math.max(wd-DATA.meta.days,1);
   el('tMark').style.display='block';
   el('tFill').style.width=Math.min(pct,100)+'%';
   el('tMark').style.left=elapsedPct+'%';
@@ -428,30 +522,31 @@ function target(t){
   el('tForecast').textContent=nf(fc)+' thùng';
   el('tNeed').textContent= need>0 ? nf(need)+' thùng/ngày' : 'Đã vượt chỉ tiêu';
 }
-['target','wd'].forEach(id=>document.getElementById(id).addEventListener('input',renderAll));
+['target','wd'].forEach(id=>document.getElementById(id).addEventListener('input',target));
 document.getElementById('btnPrint').addEventListener('click',()=>window.print());
 
-function renderAll(){
-  const {total, daily, cat, seg} = current();
-  const scope = curSS==='ALL' ? '· toàn NPP' : '· '+curSS;
-  document.getElementById('trendScope').textContent = scope;
-  document.getElementById('catScope').textContent = scope;
-  document.getElementById('segScope').textContent = scope;
-  cards(total); chips(total); trend(daily); target(total);
-  donut('catDonut','catLegend', cat.filter(x=>x.v>0), total.v);
-  donut('routeDonut','routeLegend', DATA.route, DATA.total.v);
-  bars('ssRank', DATA.ss.map(s=>({k:s.name, v:s.v})), i=>nf(i.v), {highlight:curSS});
-  bars('brandBars', DATA.brand.filter(x=>x.v>0), i=>fPct(i.v/DATA.total.v*100));
-  bars('segBars', [...seg].sort((a,b)=>a.k.localeCompare(b.k)), i=>fPct(i.v/total.v*100));
-  document.getElementById('segTip').textContent =
-    'A–E là phân hạng khách của công ty (A lớn nhất). Cột: tỷ trọng thùng của từng hạng.';
-  bars('skuBars', DATA.sku.filter(x=>x.v>0).slice(0,9), i=>nf(i.v)+' thùng');
-  bars('areaBars', DATA.area.filter(x=>x.v>0), i=>nf(i.v)+' thùng');
-  alertsPanel();
-  table(DATA.ss);
-}
+/* ---------- render ---------- */
+renderCards();
+renderChips();
+alertsPanel('alertsNpp');
+trend(DATA.daily);
+target();
+donut('catDonut','catLegend', DATA.cat.filter(c=>c.v>0), T.v);
+donut('routeDonut','routeLegend', DATA.route, T.v);
+donut('catDonut2','catLegend2', DATA.cat.filter(c=>c.v>0), T.v);
+bars('segBars', [...DATA.seg].sort((a,b)=>a.k.localeCompare(b.k)), i=>fPct(i.v/T.v*100));
+bars('ssRankNpp', DATA.ss.map(s=>({k:s.name, v:s.v})), i=>nf(i.v));
+bars('ssRankFull', DATA.ss.map(s=>({k:s.name, v:s.v})), i=>nf(i.v));
+bars('ssPerCust', [...DATA.ss].sort((a,b)=>b.per_cust-a.per_cust).map(s=>({k:s.name, v:s.per_cust})), i=>nf(i.v,1));
+bars('brandBars2', DATA.brand.filter(b=>b.v>0), i=>nf(i.v));
+bars('skuBars2', DATA.sku.filter(s=>s.v>0).slice(0,10), i=>nf(i.v));
+bars('areaBars2', DATA.area.filter(a=>a.v>0).map(a=>({k:a.k.split(' - ').pop(), v:a.v})), i=>nf(i.v));
+groups();
+coverage();
+table(DATA.ss);
 
-renderAll();
+const start = (location.hash||'#npp').slice(1);
+show(['npp','ss','cat'].includes(start)?start:'npp');
 </script>
 
 </body>
