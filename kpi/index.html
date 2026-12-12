@@ -140,6 +140,7 @@ svg{display:block;width:100%;height:auto}
 .gmeta{font-size:11.5px;color:var(--muted)}
 .gbar{height:6px;background:#e8eef7;border-radius:4px;margin-top:8px;overflow:hidden}
 .gbar>div{height:100%;border-radius:4px}
+.bar{grid-template-columns:168px 1fr 78px}
 @media(max-width:1080px){.grid3{grid-template-columns:1fr}}
 @media print{.tabs{display:none}}
 </style>
@@ -152,7 +153,7 @@ svg{display:block;width:100%;height:auto}
       <div class="logo">HCMP4</div>
       <div>
         <h1>Dashboard theo dõi kinh doanh NPP</h1>
-        <p class="sub">NPP <b id="hNpp">—</b> · Khu vực <b id="hRegion">—</b> · Kỳ <b id="hPeriod">—</b> · cập nhật 09/12/2026</p>
+        <p class="sub">NPP <b id="hNpp">—</b> · Khu vực <b id="hRegion">—</b> · Kỳ <b id="hPeriod">—</b> · số đến 08/12/2026</p>
       </div>
     </div>
     <div class="controls">
@@ -169,6 +170,7 @@ svg{display:block;width:100%;height:auto}
   <nav class="tabs" id="tabs">
     <button class="tab on" data-tab="npp">🏠 Tổng NPP</button>
     <button class="tab" data-tab="ss">👤 SS</button>
+    <button class="tab" data-tab="dcr">🚚 DCR</button>
     <button class="tab" data-tab="cat">📦 Sản lượng ngành hàng &amp; Bao phủ</button>
     <button class="tab" data-tab="kpi">🎯 KPI &amp; Chỉ tiêu</button>
   </nav>
@@ -223,23 +225,41 @@ svg{display:block;width:100%;height:auto}
   <!-- ============ TAB 2: SS ============ -->
   <section id="tab-ss" hidden>
     <section class="cards" id="cardsSS"></section>
-
     <section class="grid" style="margin-top:16px">
       <div class="card col-6">
-        <div class="cardhead"><h3>Xếp hạng SS theo thùng</h3><span class="scope">thùng / kỳ</span></div>
-        <div class="bars" id="ssRankFull"></div>
+        <div class="cardhead"><h3>Vol theo SS — thực đạt / chỉ tiêu</h3><span class="scope">thùng</span></div>
+        <div class="bars" id="supVol"></div>
       </div>
       <div class="card col-6">
-        <div class="cardhead"><h3>Thùng / khách theo SS</h3><span class="scope">quy mô khách của từng người</span></div>
-        <div class="bars" id="ssPerCust"></div>
+        <div class="cardhead"><h3>% hoàn thành Vol theo SS</h3><span class="scope">so với tiến độ thời gian <span id="supTp">—</span></span></div>
+        <div class="bars" id="supPct"></div>
       </div>
       <div class="card col-12">
-        <div class="cardhead"><h3>So sánh 3 nhóm bán</h3><span class="scope">WS · Presell · AFH</span></div>
+        <div class="cardhead"><h3>Chi tiết theo SS</h3><span class="scope">Vol + 6 KPI · % = thực đạt / chỉ tiêu</span></div>
+        <div style="overflow:auto"><table id="supTbl"></table></div>
+      </div>
+      <div class="card col-12">
+        <div class="cardhead"><h3>So sánh 3 nhóm bán</h3><span class="scope">Presell · WS · AFH</span></div>
         <div class="grid3" id="groupBoxes"></div>
       </div>
+    </section>
+  </section>
+
+  <!-- ============ TAB 3: DCR ============ -->
+  <section id="tab-dcr" hidden>
+    <section class="cards" id="cardsDCR"></section>
+    <section class="grid" style="margin-top:16px">
+      <div class="card col-6">
+        <div class="cardhead"><h3>Vol theo DCR — thực đạt / chỉ tiêu</h3><span class="scope">thùng</span></div>
+        <div class="bars" id="dcrVol"></div>
+      </div>
+      <div class="card col-6">
+        <div class="cardhead"><h3>% hoàn thành Vol theo DCR</h3><span class="scope">màu: xanh đạt tiến độ · vàng sát · đỏ chậm</span></div>
+        <div class="bars" id="dcrPct"></div>
+      </div>
       <div class="card col-12">
-        <div class="cardhead"><h3>Chi tiết theo nhân viên bán hàng</h3>
-          <span class="scope">bấm tiêu đề cột để sắp xếp · chỉ tính đơn Confirmed</span></div>
+        <div class="cardhead"><h3>Chi tiết theo DCR / Route</h3>
+          <span class="scope">bấm tiêu đề cột để sắp xếp</span></div>
         <div style="overflow:auto"><table id="tbl"></table></div>
       </div>
     </section>
@@ -299,13 +319,13 @@ svg{display:block;width:100%;height:auto}
     </section>
   </section>
   <footer>
-    <span id="fSource">Nguồn: RawData (54).csv · 01–08/12/2026 · 6.260 dòng</span>
-    <span>Quy ước: số thùng = sản lượng thực giao; đơn Open và Cancelled không tính vào kết quả.</span>
+    <span id="fSource">Nguồn: DASHBOARD_TRACKING_FINAL_VIP_TBTET.xlsx · sheet Data · 01–08/12/2026 · 6.260 dòng có giao dịch</span>
+    <span>Quy ước: số thùng = Vol_CT (thùng), gồm đơn Confirmed và Open — khớp số theo dõi của NPP. AFH bán ngoài tuyến theo thiết kế nên tỷ lệ trái tuyến của AFH luôn cao.</span>
   </footer>
 </div>
 
 <script>
-const DATA = {"meta": {"region": "VN1HMPA04", "npp": "HOAI PHONG KCUONG", "from": "2026-12-01", "to": "2026-12-08", "days": 7, "dates": ["01/12", "02/12", "03/12", "04/12", "05/12", "07/12", "08/12"]}, "total": {"v": 32303.208333333, "qty_order": 32368.208333333, "orders": 1152, "customers": 989, "per_cust": 32.662495786989886, "per_order": 28.04097945601823, "fill_pct": 99.79918567215516, "offroute_v": 11340.0, "offroute_pct": 35.104872194067774, "sku": 121}, "daily": [{"v": 17.0, "qty_order": 17.0, "orders": 1, "customers": 1, "per_cust": 17.0, "per_order": 17.0, "fill_pct": 100.0, "offroute_v": 17.0, "offroute_pct": 100.0, "sku": 8, "date": "01/12", "iso": "2026-12-01"}, {"v": 4077.0, "qty_order": 4077.0, "orders": 188, "customers": 178, "per_cust": 22.90449438202247, "per_order": 21.68617021276596, "fill_pct": 100.0, "offroute_v": 1072.0, "offroute_pct": 26.293843512386562, "sku": 75, "date": "02/12", "iso": "2026-12-02"}, {"v": 4628.0, "qty_order": 4628.0, "orders": 210, "customers": 198, "per_cust": 23.373737373737374, "per_order": 22.038095238095238, "fill_pct": 100.0, "offroute_v": 1471.0, "offroute_pct": 31.7847882454624, "sku": 77, "date": "03/12", "iso": "2026-12-03"}, {"v": 5067.0, "qty_order": 5083.0, "orders": 196, "customers": 185, "per_cust": 27.38918918918919, "per_order": 25.852040816326532, "fill_pct": 99.68522526067282, "offroute_v": 936.0, "offroute_pct": 18.47246891651865, "sku": 71, "date": "04/12", "iso": "2026-12-04"}, {"v": 6500.0, "qty_order": 6519.0, "orders": 200, "customers": 183, "per_cust": 35.51912568306011, "per_order": 32.5, "fill_pct": 99.70854425525387, "offroute_v": 2669.0, "offroute_pct": 41.06153846153846, "sku": 69, "date": "05/12", "iso": "2026-12-05"}, {"v": 6603.0, "qty_order": 6615.0, "orders": 183, "customers": 174, "per_cust": 37.94827586206897, "per_order": 36.08196721311475, "fill_pct": 99.81859410430839, "offroute_v": 2972.0, "offroute_pct": 45.00984401029835, "sku": 63, "date": "07/12", "iso": "2026-12-07"}, {"v": 5411.208333333, "qty_order": 5429.208333333, "orders": 174, "customers": 165, "per_cust": 32.7952020202, "per_order": 31.098898467431034, "fill_pct": 99.66845995042246, "offroute_v": 2203.0, "offroute_pct": 40.71179419261198, "sku": 69, "date": "08/12", "iso": "2026-12-08"}], "ss": [{"v": 9477.0, "qty_order": 9483.0, "orders": 84, "customers": 41, "per_cust": 231.14634146341464, "per_order": 112.82142857142857, "fill_pct": 99.93672888326479, "offroute_v": 3356.0, "offroute_pct": 35.41205022686504, "sku": 45, "name": "Nguyễn Thanh Tú", "type": "SPVBWholesale", "daily": [0.0, 1181.0, 1241.0, 1828.0, 1609.0, 1763.0, 1855.0], "cat": {"CSD": 4542.0, "ENERGY": 1495.0, "JUICE": 35.0, "JUICY MILK": 3.0, "POSM L2": 0.0, "SPO": 246.0, "TEA": 2406.0, "WATER": 750.0}, "seg": {"A": 185.0, "B": 1874.0, "C": 3460.0, "D": 3958.0}}, {"v": 4500.0, "qty_order": 4500.0, "orders": 53, "customers": 32, "per_cust": 140.625, "per_order": 84.90566037735849, "fill_pct": 100.0, "offroute_v": 1523.0, "offroute_pct": 33.84444444444444, "sku": 36, "name": "Nguyễn Trung Hiếu", "type": "SPVBWholesale", "daily": [0.0, 281.0, 404.0, 1073.0, 911.0, 1233.0, 598.0], "cat": {"CSD": 1703.0, "ENERGY": 889.0, "JUICE": 38.0, "SPO": 121.0, "TEA": 580.0, "WATER": 1169.0}, "seg": {"C": 2018.0, "D": 2364.0, "E": 118.0}}, {"v": 3876.0, "qty_order": 3876.0, "orders": 27, "customers": 18, "per_cust": 215.33333333333334, "per_order": 143.55555555555554, "fill_pct": 100.0, "offroute_v": 3876.0, "offroute_pct": 100.0, "sku": 42, "name": "Trần Hữu Phúc", "type": "AFH Hunting", "daily": [0.0, 225.0, 515.0, 85.0, 1512.0, 834.0, 705.0], "cat": {"CSD": 1351.0, "ENERGY": 970.0, "JUICE": 72.0, "JUICY MILK": 34.0, "SPO": 207.0, "TEA": 413.0, "WATER": 829.0}, "seg": {"A": 3686.0, "B": 40.0, "C": 15.0, "E": 135.0}}, {"v": 2066.0, "qty_order": 2069.0, "orders": 105, "customers": 94, "per_cust": 21.97872340425532, "per_order": 19.676190476190477, "fill_pct": 99.85500241662639, "offroute_v": 537.0, "offroute_pct": 25.992255566311712, "sku": 65, "name": "Nguyễn Tăng Thái", "type": "Presell", "daily": [0.0, 276.0, 381.0, 171.0, 435.0, 544.0, 259.0], "cat": {"CSD": 941.0, "ENERGY": 544.0, "JUICE": 16.0, "JUICY MILK": 6.0, "POSM L2": 0.0, "SPO": 46.0, "TEA": 253.0, "WATER": 260.0}, "seg": {"A": 947.0, "B": 506.0, "C": 284.0, "D": 79.0, "E": 250.0}}, {"v": 1909.0, "qty_order": 1919.0, "orders": 124, "customers": 112, "per_cust": 17.044642857142858, "per_order": 15.39516129032258, "fill_pct": 99.47889525794685, "offroute_v": 261.0, "offroute_pct": 13.672079622839185, "sku": 54, "name": "Ngô Văn Điệp", "type": "Presell", "daily": [0.0, 402.0, 329.0, 309.0, 409.0, 259.0, 201.0], "cat": {"CSD": 869.0, "ENERGY": 411.0, "JUICE": 29.0, "JUICY MILK": 5.0, "POSM L2": 0.0, "SPO": 44.0, "TEA": 315.0, "WATER": 236.0}, "seg": {"A": 736.0, "B": 621.0, "C": 358.0, "D": 100.0, "E": 94.0}}, {"v": 1571.0, "qty_order": 1575.0, "orders": 105, "customers": 97, "per_cust": 16.195876288659793, "per_order": 14.961904761904762, "fill_pct": 99.74603174603175, "offroute_v": 257.0, "offroute_pct": 16.35900700190961, "sku": 62, "name": "Nguyễn Văn Chung", "type": "Presell", "daily": [0.0, 244.0, 463.0, 132.0, 167.0, 309.0, 256.0], "cat": {"CSD": 775.0, "ENERGY": 280.0, "JUICE": 19.0, "JUICY MILK": 6.0, "POSM L2": 0.0, "SPO": 53.0, "TEA": 187.0, "WATER": 251.0}, "seg": {"A": 730.0, "B": 345.0, "C": 294.0, "D": 140.0, "E": 62.0}}, {"v": 1412.0, "qty_order": 1417.0, "orders": 81, "customers": 74, "per_cust": 19.08108108108108, "per_order": 17.432098765432098, "fill_pct": 99.64714184897672, "offroute_v": 501.0, "offroute_pct": 35.48158640226629, "sku": 58, "name": "Nguyễn Văn Tân", "type": "Presell", "daily": [0.0, 168.0, 50.0, 177.0, 237.0, 429.0, 351.0], "cat": {"CSD": 425.0, "ENERGY": 152.0, "JUICE": 23.0, "JUICY MILK": 3.0, "POSM L2": 0.0, "SPO": 29.0, "TEA": 120.0, "WATER": 660.0}, "seg": {"A": 580.0, "B": 370.0, "C": 311.0, "D": 84.0, "E": 67.0}}, {"v": 1340.208333333, "qty_order": 1342.208333333, "orders": 106, "customers": 88, "per_cust": 15.229640151511363, "per_order": 12.64347484276415, "fill_pct": 99.85099183559429, "offroute_v": 400.0, "offroute_pct": 29.846106015863167, "sku": 60, "name": "Vương Hoàng Thi", "type": "Presell", "daily": [0.0, 340.0, 260.0, 139.0, 126.0, 223.0, 252.20833333299998], "cat": {"CSD": 645.0, "ENERGY": 191.0, "JUICE": 15.0, "JUICY MILK": 5.0, "POSM L2": 0.0, "SPO": 26.0, "TEA": 133.708333333, "WATER": 324.5}, "seg": {"A": 558.0, "B": 212.0, "C": 191.708333333, "D": 122.0, "E": 256.5}}, {"v": 1336.0, "qty_order": 1343.0, "orders": 93, "customers": 87, "per_cust": 15.35632183908046, "per_order": 14.365591397849462, "fill_pct": 99.47877885331347, "offroute_v": 113.0, "offroute_pct": 8.45808383233533, "sku": 56, "name": "Trần công minh", "type": "Presell", "daily": [0.0, 286.0, 26.0, 391.0, 270.0, 184.0, 179.0], "cat": {"COFFEE": 2.0, "CSD": 590.0, "ENERGY": 218.0, "JUICE": 21.0, "JUICY MILK": 6.0, "POSM L2": 0.0, "SPO": 25.0, "TEA": 153.0, "WATER": 321.0}, "seg": {"A": 376.0, "B": 324.0, "C": 389.0, "D": 131.0, "E": 116.0}}, {"v": 1331.0, "qty_order": 1339.0, "orders": 114, "customers": 98, "per_cust": 13.581632653061224, "per_order": 11.675438596491228, "fill_pct": 99.40253920836444, "offroute_v": 154.0, "offroute_pct": 11.570247933884298, "sku": 57, "name": "Lê Hoàng Nhân", "type": "Presell", "daily": [0.0, 303.0, 217.0, 143.0, 172.0, 306.0, 190.0], "cat": {"CSD": 638.0, "ENERGY": 264.0, "JUICE": 13.0, "JUICY MILK": 7.0, "POSM L2": 0.0, "SPO": 46.0, "TEA": 171.0, "WATER": 192.0}, "seg": {"A": 388.0, "B": 570.0, "C": 218.0, "D": 54.0, "E": 101.0}}, {"v": 1272.0, "qty_order": 1280.0, "orders": 95, "customers": 88, "per_cust": 14.454545454545455, "per_order": 13.389473684210527, "fill_pct": 99.375, "offroute_v": 170.0, "offroute_pct": 13.364779874213836, "sku": 61, "name": "Phan Công Tính", "type": "Presell", "daily": [17.0, 103.0, 268.0, 227.0, 318.0, 126.0, 213.0], "cat": {"CSD": 515.0, "ENERGY": 295.0, "JUICE": 11.0, "JUICY MILK": 4.0, "POSM L2": 0.0, "SPO": 50.0, "TEA": 141.0, "WATER": 256.0}, "seg": {"A": 363.0, "B": 399.0, "C": 267.0, "D": 106.0, "E": 137.0}}, {"v": 1226.0, "qty_order": 1235.0, "orders": 90, "customers": 87, "per_cust": 14.091954022988507, "per_order": 13.622222222222222, "fill_pct": 99.27125506072875, "offroute_v": 156.0, "offroute_pct": 12.72430668841762, "sku": 65, "name": "Dương Công Minh", "type": "Presell", "daily": [0.0, 163.0, 230.0, 220.0, 189.0, 293.0, 131.0], "cat": {"CSD": 527.0, "ENERGY": 187.0, "JUICE": 22.0, "JUICY MILK": 2.0, "POSM L2": 0.0, "SPO": 44.0, "TEA": 157.0, "WATER": 287.0}, "seg": {"A": 315.0, "B": 363.0, "C": 259.0, "D": 92.0, "E": 197.0}}, {"v": 987.0, "qty_order": 990.0, "orders": 75, "customers": 73, "per_cust": 13.520547945205479, "per_order": 13.16, "fill_pct": 99.69696969696969, "offroute_v": 36.0, "offroute_pct": 3.64741641337386, "sku": 66, "name": "Biện Văn Tài", "type": "Presell", "daily": [0.0, 105.0, 244.0, 172.0, 145.0, 100.0, 221.0], "cat": {"CSD": 434.0, "ENERGY": 180.0, "JUICE": 38.0, "JUICY MILK": 8.0, "POSM L2": 0.0, "SPO": 43.0, "TEA": 134.0, "WATER": 150.0}, "seg": {"A": 290.0, "B": 240.0, "C": 215.0, "D": 85.0, "E": 157.0}}], "cat": [{"k": "CSD", "v": 13955.0, "orders": 889, "customers": 808}, {"k": "ENERGY", "v": 6076.0, "orders": 696, "customers": 647}, {"k": "WATER", "v": 5685.5, "orders": 516, "customers": 471}, {"k": "TEA", "v": 5163.708333333, "orders": 519, "customers": 493}, {"k": "SPO", "v": 980.0, "orders": 288, "customers": 276}, {"k": "JUICE", "v": 352.0, "orders": 142, "customers": 141}, {"k": "JUICY MILK", "v": 89.0, "orders": 45, "customers": 44}, {"k": "COFFEE", "v": 2.0, "orders": 1, "customers": 1}, {"k": "POSM L2", "v": 0.0, "orders": 65, "customers": 65}], "brand": [{"k": "PEPSI", "v": 10042.0, "orders": 827, "customers": 764}, {"k": "AQUAFINA", "v": 5661.0, "orders": 510, "customers": 466}, {"k": "STING", "v": 5275.0, "orders": 619, "customers": 581}, {"k": "TEA+", "v": 5163.708333333, "orders": 519, "customers": 493}, {"k": "MIRINDA", "v": 2528.0, "orders": 398, "customers": 376}, {"k": "7UP", "v": 1356.0, "orders": 305, "customers": 292}, {"k": "REVIVE", "v": 980.0, "orders": 288, "customers": 276}, {"k": "BOSS", "v": 427.0, "orders": 153, "customers": 150}, {"k": "ROCKSTAR", "v": 376.0, "orders": 65, "customers": 64}, {"k": "TWISTER", "v": 352.0, "orders": 142, "customers": 141}], "seg": [{"k": "A", "v": 9154.0, "orders": 204, "customers": 162}, {"k": "C", "v": 8279.708333333, "orders": 282, "customers": 257}, {"k": "D", "v": 7315.0, "orders": 236, "customers": 180}, {"k": "B", "v": 5864.0, "orders": 245, "customers": 225}, {"k": "E", "v": 1690.5, "orders": 185, "customers": 165}], "urban": [{"k": "2 - RURAL", "v": 24364.208333333, "orders": 846, "customers": 717}, {"k": "1 - URBAN", "v": 7929.0, "orders": 305, "customers": 271}, {"k": "3 - HIGHLAND", "v": 10.0, "orders": 1, "customers": 1}], "route": [{"k": "Presell", "v": 14450.208333333, "orders": 988, "customers": 898}, {"k": "SPVBWholesale", "v": 13977.0, "orders": 137, "customers": 73}, {"k": "AFH Hunting", "v": 3876.0, "orders": 27, "customers": 18}], "sku": [{"k": "Aquafina Chai nhựa 500x24", "v": 3469.0, "orders": 384, "customers": 362}, {"k": "Pepsi Chai nhựa 390x24 Lốc 6", "v": 3219.0, "orders": 229, "customers": 215}, {"k": "Tea+ Trà Ô Long Chai nhựa 450x24 Lốc 6", "v": 3038.0, "orders": 301, "customers": 289}, {"k": "Pepsi Lon 320x24 Lốc 6 - TẾT", "v": 2422.0, "orders": 219, "customers": 214}, {"k": "Sting Dâu tây đỏ Chai nhựa 330x24 Lốc 6 Tray - Bao bì mới", "v": 2213.0, "orders": 241, "customers": 233}, {"k": "Pepsi Chai nhựa 1500 - 6 chai", "v": 2054.0, "orders": 268, "customers": 262}, {"k": "Sting Dâu tây đỏ Lon 320x24 Lốc 6 - TẾT", "v": 1468.0, "orders": 186, "customers": 184}, {"k": "Pepsi Chai nhựa 300x24 Lốc 6 Tray", "v": 1468.0, "orders": 158, "customers": 152}, {"k": "Tea+ Trà Ô Long Chai nhựa 1000x12 Lốc 6", "v": 1089.0, "orders": 142, "customers": 138}, {"k": "Aquafina Chai nhựa 355x24", "v": 983.0, "orders": 44, "customers": 42}, {"k": "Aquafina Chai nhựa 1500x12", "v": 902.0, "orders": 178, "customers": 169}, {"k": "Tea+ Trà Ô Long Chai nhựa 320x24 Lốc 6", "v": 849.0, "orders": 134, "customers": 132}], "area": [{"k": "PX2770917068 - Phường An Tịnh", "v": 4138.0, "orders": 130, "customers": 112}, {"k": "PX2770915074 - Xã Phước Thạnh", "v": 4123.0, "orders": 93, "customers": 80}, {"k": "PX2770913096 - Xã Bến Cầu", "v": 3905.0, "orders": 153, "customers": 125}, {"k": "PX2770915070 - Phường Gia Lộc", "v": 3738.0, "orders": 163, "customers": 131}, {"k": "PX2770917067 - Phường Trảng Bàng", "v": 3691.0, "orders": 170, "customers": 154}, {"k": "PX2770915069 - Phường Gò Dầu", "v": 3445.0, "orders": 166, "customers": 144}, {"k": "XH1709045 - Xã Phước Đông", "v": 2877.0, "orders": 16, "customers": 10}, {"k": "PX2770913095 - Xã Long Thuận", "v": 2297.0, "orders": 75, "customers": 66}, {"k": "PX2770915073 - Xã Thạnh Đức", "v": 1662.208333333, "orders": 72, "customers": 62}, {"k": "PX2770917072 - Xã Phước Chỉ", "v": 743.0, "orders": 60, "customers": 59}], "alerts": {"open_qty": 7026.0, "open_orders": 232, "offroute_orders": 172, "offroute_v": 11340.0, "offroute_pct": 35.104872194067774, "cancelled": 11, "one_order": 861, "one_order_pct": 87.05763397371082, "one_order_v": 15618.208333333001, "new_outlets": 24, "km_qty": 65.0, "km_pct": 0.20121840322878354, "e_v": 1690.5, "e_pct": 5.233226317819362}, "kpi": {"meta": {"as_of": "08/12/2026", "time_progress": 0.259259259259259}, "kpi": [{"name": "Vol LRB (thùng)", "target": 163000.0, "actual": 37138.208333333, "left": 125861.791666667, "pct": 0.227841768916153, "vs": -0.0314174903431059, "rating": "• Sát tiến độ"}, {"name": "ASO mua hàng", "target": 1907.0, "actual": 1066.0, "left": 841.0, "pct": 0.558993183009963, "vs": 0.299733923750704, "rating": "▲ Vượt tiến độ"}, {"name": "SDO1 Revive (KH)", "target": 874.0, "actual": 323.0, "left": 551.0, "pct": 0.369565217391304, "vs": 0.110305958132045, "rating": "▲ Vượt tiến độ"}, {"name": "SDO2 Tea+ các loại (KH)", "target": 464.0, "actual": 388.0, "left": 76.0, "pct": 0.836206896551724, "vs": 0.576947637292465, "rating": "▲ Vượt tiến độ"}, {"name": "Combo DE (KH)", "target": 952.0, "actual": 95.0, "left": 857.0, "pct": 0.0997899159663866, "vs": -0.159469343292873, "rating": "!! Chậm nhiều"}, {"name": "Club Silver — Vol LRB-AQF (thùng)", "target": 19969.0, "actual": 8054.0, "left": 11915.0, "pct": 0.403325153988682, "vs": 0.144065894729423, "rating": "▲ Vượt tiến độ"}, {"name": "Club Silver — ASO đạt LRB-AQF", "target": 689.0, "actual": 49.0, "left": 640.0, "pct": 0.0711175616835994, "vs": -0.18814169757566, "rating": "!! Chậm nhiều"}, {"name": "VIP — (1) Vol LRB-AQF (thùng)", "target": 71160.0, "actual": 16504.0, "left": 54656.0, "pct": 0.231928049465992, "vs": -0.0273312097932671, "rating": "• Sát tiến độ"}, {"name": "VIP — (2) Vol LON (thùng)", "target": 26550.0, "actual": 4268.0, "left": 22282.0, "pct": 0.16075329566855, "vs": -0.0985059635907093, "rating": "! Chậm"}, {"name": "VIP — ASO đạt (1)", "target": 153.0, "actual": 1.0, "left": 152.0, "pct": 0.0065359477124183, "vs": -0.252723311546841, "rating": "!! Chậm nhiều"}], "ss": [{"name": "TỔNG NPP", "target": 163000.0, "actual": 37138.208333333, "left": 125861.791666667, "pct": 0.227841768916153, "sdo1": 0.369565217391304, "sdo2": 0.836206896551724, "combo": 0.0997899159663866, "aso": 0.558993183009963, "silver": 0.403325153988682, "vip": 0.231928049465992}, {"name": "SS - Lê Sỹ Hải", "target": 39260.0, "actual": 9805.208333333, "left": 29454.791666667, "pct": 0.2497505943284, "sdo1": 0.381861575178998, "sdo2": 0.453846153846154, "combo": 0.107476635514019, "aso": 0.572486772486773, "silver": 0.399951686931315, "vip": 0.189398280802292}, {"name": "SS - HCMP4SSVacant10", "target": 30000.0, "actual": 6789.0, "left": 23211.0, "pct": 0.2263, "sdo1": 0.305483028720627, "sdo2": 1.27745664739884, "combo": 0.108167770419426, "aso": 0.508274231678487, "silver": 0.408874172185431, "vip": 0.213716814159292}, {"name": "SS - Hà Phi Long", "target": 76000.0, "actual": 16686.0, "left": 59314.0, "pct": 0.219552631578947, "sdo1": 0.513888888888889, "sdo2": 1.29032258064516, "combo": 0.0, "aso": 0.865168539325843, "silver": 0.0, "vip": 0.240253294540476}, {"name": "AFH113_Trần Hữu Phúc", "target": 17740.0, "actual": 3858.0, "left": 13882.0, "pct": 0.217474633596392, "sdo1": 0.0, "sdo2": 0.0, "combo": 0.0, "aso": 0.666666666666667, "silver": 0.0, "vip": 0.0}], "dcr": [{"name": "203RP35101 · Nguyễn Tăng Thái", "target": 8819.0, "actual": 2439.0, "left": 6380.0, "pct": 0.276561968477152, "sdo1": 0.390243902439024, "sdo2": 0.46, "combo": 0.0833333333333333, "aso": 0.582887700534759, "silver": 0.379856115107914, "vip": 0.2003300330033}, {"name": "203RP35102 · Lê Hoàng Nhân", "target": 7410.0, "actual": 1445.0, "left": 5965.0, "pct": 0.195006747638327, "sdo1": 0.404761904761905, "sdo2": 0.28, "combo": 0.0674157303370787, "aso": 0.53968253968254, "silver": 0.336397058823529, "vip": 0.103252032520325}, {"name": "203RP35103 · Vương Hoàng Thi", "target": 7226.0, "actual": 1878.208333333, "left": 5347.791666667, "pct": 0.25992365531871, "sdo1": 0.238095238095238, "sdo2": 0.32, "combo": 0.0412371134020619, "aso": 0.534391534391534, "silver": 0.36743119266055, "vip": 0.176984126984127}, {"name": "203RP35104 · Ngô Văn Điệp", "target": 8382.0, "actual": 2300.0, "left": 6082.0, "pct": 0.274397518492007, "sdo1": 0.529411764705882, "sdo2": 0.883333333333333, "combo": 0.222222222222222, "aso": 0.672043010752688, "silver": 0.524076147816349, "vip": 0.203092783505155}, {"name": "203RP35105 · Nguyễn Văn Chung", "target": 7423.0, "actual": 1743.0, "left": 5680.0, "pct": 0.234810723427186, "sdo1": 0.345238095238095, "sdo2": 0.24, "combo": 0.153846153846154, "aso": 0.556149732620321, "silver": 0.383980582524272, "vip": 0.233714285714286}, {"name": "203RP351D1 · Route NPP", "target": 0.0, "actual": 0.0, "left": 0.0, "pct": 0.0, "sdo1": 0.0, "sdo2": 0.0, "combo": 0.0, "aso": 0.0, "silver": 0.0, "vip": 0.0}, {"name": "203RSS0002 · Route SS Lẻ", "target": 0.0, "actual": 0.0, "left": 0.0, "pct": 0.0, "sdo1": 0.0, "sdo2": 0.0, "combo": 0.0, "aso": 0.0, "silver": 0.0, "vip": 0.0}, {"name": "203RP35106 · Phan Công Tính", "target": 6160.0, "actual": 1274.0, "left": 4886.0, "pct": 0.206818181818182, "sdo1": 0.416666666666667, "sdo2": 1.4375, "combo": 0.0561797752808989, "aso": 0.558282208588957, "silver": 0.37687074829932, "vip": 0.237777777777778}, {"name": "203RP35107 · Nguyễn Văn Tân", "target": 6110.0, "actual": 1522.0, "left": 4588.0, "pct": 0.249099836333879, "sdo1": 0.227848101265823, "sdo2": 0.857142857142857, "combo": 0.0, "aso": 0.435028248587571, "silver": 0.400892857142857, "vip": 0.209459459459459}, {"name": "203RP35108 · Dương Công Minh", "target": 5360.0, "actual": 1290.0, "left": 4070.0, "pct": 0.240671641791045, "sdo1": 0.304878048780488, "sdo2": 1.23684210526316, "combo": 0.128, "aso": 0.489010989010989, "silver": 0.438582677165354, "vip": 0.253125}, {"name": "203RP35109 · Biện Văn Tài", "target": 5370.0, "actual": 1079.0, "left": 4291.0, "pct": 0.200931098696462, "sdo1": 0.309859154929577, "sdo2": 1.4375, "combo": 0.141414141414141, "aso": 0.49375, "silver": 0.385185185185185, "vip": 0.118181818181818}, {"name": "203RP35110 · Trần công minh", "target": 7000.0, "actual": 1624.0, "left": 5376.0, "pct": 0.232, "sdo1": 0.278481012658228, "sdo2": 1.44444444444444, "combo": 0.466666666666667, "aso": 0.573170731707317, "silver": 0.436231884057971, "vip": 0.14375}, {"name": "203RWS0001 · WSR095_Nguyễn Thanh Tú", "target": 47000.0, "actual": 11941.0, "left": 35059.0, "pct": 0.254063829787234, "sdo1": 0.571428571428571, "sdo2": 1.44444444444444, "combo": 0.0, "aso": 0.843137254901961, "silver": 0.0, "vip": 0.28208046585495}, {"name": "203RWS0002 · WSR108_Nguyễn Trung Hiếu", "target": 29000.0, "actual": 4745.0, "left": 24255.0, "pct": 0.163620689655172, "sdo1": 0.433333333333333, "sdo2": 1.07692307692308, "combo": 0.0, "aso": 0.894736842105263, "silver": 0.0, "vip": 0.163728813559322}, {"name": "203RAH0001 · AFH113_Trần Hữu Phúc", "target": 17740.0, "actual": 3671.0, "left": 14069.0, "pct": 0.206933483652762, "sdo1": 0.0, "sdo2": 0.0, "combo": 0.0, "aso": 0.714285714285714, "silver": 0.0, "vip": 0.0}, {"name": "203RAH0002 · AFH113_Trần Hữu Phúc", "target": 0.0, "actual": 187.0, "left": 0.0, "pct": 0.0, "sdo1": 0.0, "sdo2": 0.0, "combo": 0.0, "aso": 0.5, "silver": 0.0, "vip": 0.0}]}};
+const DATA = {"meta": {"region": "VN1HMPA04", "npp": "HOAI PHONG KCUONG", "from": "2026-12-01", "to": "2026-12-08", "days": 7, "dates": ["01/12", "02/12", "03/12", "04/12", "05/12", "07/12", "08/12"], "source": "DASHBOARD_TRACKING_FINAL (sheet Data)"}, "total": {"v": 37138.208333333, "customers": 1066, "orders": 1387, "per_cust": 34.838844590368666, "per_order": 26.77592525835112, "open_v": 6728.0, "open_pct": 18.116113571266055, "offroute_v": 13533.0, "offroute_pct": 36.43956078477162, "sku": 128}, "daily": [{"v": 17.0, "customers": 1, "orders": 1, "per_cust": 17.0, "per_order": 17.0, "open_v": 0.0, "open_pct": 0.0, "offroute_v": 17.0, "offroute_pct": 100.0, "sku": 8, "date": "01/12", "iso": "2026-12-01"}, {"v": 3884.0, "customers": 178, "orders": 188, "per_cust": 21.820224719101123, "per_order": 20.659574468085108, "open_v": 0.0, "open_pct": 0.0, "offroute_v": 1015.0, "offroute_pct": 26.132852729145213, "sku": 75, "date": "02/12", "iso": "2026-12-02"}, {"v": 4293.0, "customers": 198, "orders": 210, "per_cust": 21.681818181818183, "per_order": 20.442857142857143, "open_v": 0.0, "open_pct": 0.0, "offroute_v": 1346.0, "offroute_pct": 31.353365944560913, "sku": 77, "date": "03/12", "iso": "2026-12-03"}, {"v": 4492.0, "customers": 185, "orders": 196, "per_cust": 24.28108108108108, "per_order": 22.918367346938776, "open_v": 0.0, "open_pct": 0.0, "offroute_v": 877.0, "offroute_pct": 19.523597506678538, "sku": 71, "date": "04/12", "iso": "2026-12-04"}, {"v": 6329.0, "customers": 183, "orders": 200, "per_cust": 34.58469945355191, "per_order": 31.645, "open_v": 0.0, "open_pct": 0.0, "offroute_v": 2616.0, "offroute_pct": 41.33354400379206, "sku": 69, "date": "05/12", "iso": "2026-12-05"}, {"v": 6761.0, "customers": 192, "orders": 203, "per_cust": 35.213541666666664, "per_order": 33.30541871921182, "open_v": 512.0, "open_pct": 7.572844253808608, "offroute_v": 2793.0, "offroute_pct": 41.31045703298329, "sku": 63, "date": "07/12", "iso": "2026-12-07"}, {"v": 11329.208333333001, "customers": 361, "orders": 386, "per_cust": 31.382848568789477, "per_order": 29.350280656303113, "open_v": 6216.0, "open_pct": 54.86702880828109, "offroute_v": 4849.0, "offroute_pct": 42.80087237634412, "sku": 76, "date": "08/12", "iso": "2026-12-08"}], "ss": [{"v": 16686.0, "customers": 77, "orders": 167, "per_cust": 216.7012987012987, "per_order": 99.91616766467065, "open_v": 3685.0, "open_pct": 22.084382116744578, "offroute_v": 6674.0, "offroute_pct": 39.9976027807743, "sku": 50, "name": "SS - Hà Phi Long", "target": 76000.0, "kpi_pct": 0.219552631578947, "sdo1": 0.513888888888889, "sdo2": 1.29032258064516, "combo": 0.0, "aso": 0.865168539325843, "silver": 0.0, "vip": 0.240253294540476}, {"v": 9805.208333333001, "customers": 541, "orders": 688, "per_cust": 18.124229821317932, "per_order": 14.251756298449129, "open_v": 2096.0, "open_pct": 21.376394348242517, "offroute_v": 1889.0, "offroute_pct": 19.265271433125054, "sku": 94, "name": "SS - Lê Sỹ Hải", "target": 39260.0, "kpi_pct": 0.2497505943284, "sdo1": 0.381861575178998, "sdo2": 0.453846153846154, "combo": 0.107476635514019, "aso": 0.572486772486773, "silver": 0.399951686931315, "vip": 0.189398280802292}, {"v": 6789.0, "customers": 430, "orders": 505, "per_cust": 15.788372093023256, "per_order": 13.443564356435644, "open_v": 947.0, "open_pct": 13.949035204006483, "offroute_v": 1112.0, "offroute_pct": 16.379437325084695, "sku": 97, "name": "SS - HCMP4SSVacant10", "target": 30000.0, "kpi_pct": 0.2263, "sdo1": 0.305483028720627, "sdo2": 1.27745664739884, "combo": 0.108167770419426, "aso": 0.508274231678487, "silver": 0.408874172185431, "vip": 0.213716814159292}, {"v": 3858.0, "customers": 18, "orders": 27, "per_cust": 214.33333333333334, "per_order": 142.88888888888889, "open_v": 0.0, "open_pct": 0.0, "offroute_v": 3858.0, "offroute_pct": 100.0, "sku": 42, "name": "AFH113_Trần Hữu Phúc", "target": 17740.0, "kpi_pct": 0.217474633596392, "sdo1": 0.0, "sdo2": 0.0, "combo": 0.0, "aso": 0.666666666666667, "silver": 0.0, "vip": 0.0}], "dcr": [{"v": 11941.0, "customers": 43, "orders": 106, "per_cust": 277.69767441860466, "per_order": 112.65094339622641, "open_v": 3074.0, "open_pct": 25.743237584791896, "offroute_v": 5321.0, "offroute_pct": 44.560757055522984, "sku": 48, "route": "203RWS0001", "name": "Nguyễn Thanh Tú", "ss": "SS - Hà Phi Long", "group": "SPVBWholesale", "target": 47000.0, "kpi_pct": 0.254063829787234}, {"v": 4745.0, "customers": 34, "orders": 61, "per_cust": 139.55882352941177, "per_order": 77.78688524590164, "open_v": 611.0, "open_pct": 12.876712328767123, "offroute_v": 1353.0, "offroute_pct": 28.51422550052687, "sku": 39, "route": "203RWS0002", "name": "Nguyễn Trung Hiếu", "ss": "SS - Hà Phi Long", "group": "SPVBWholesale", "target": 29000.0, "kpi_pct": 0.163620689655172}, {"v": 3671.0, "customers": 15, "orders": 24, "per_cust": 244.73333333333332, "per_order": 152.95833333333334, "open_v": 0.0, "open_pct": 0.0, "offroute_v": 3671.0, "offroute_pct": 100.0, "sku": 37, "route": "203RAH0001", "name": "Trần Hữu Phúc", "ss": "AFH113_Trần Hữu Phúc", "group": "AFH Hunting", "target": 17740.0, "kpi_pct": 0.206933483652762}, {"v": 2439.0, "customers": 109, "orders": 134, "per_cust": 22.376146788990827, "per_order": 18.20149253731343, "open_v": 472.0, "open_pct": 19.352193521935217, "offroute_v": 697.0, "offroute_pct": 28.57728577285773, "sku": 65, "route": "203RP35101", "name": "Nguyễn Tăng Thái", "ss": "SS - Lê Sỹ Hải", "group": "Presell", "target": 8819.0, "kpi_pct": 0.276561968477152}, {"v": 2300.0, "customers": 125, "orders": 159, "per_cust": 18.4, "per_order": 14.465408805031446, "open_v": 544.0, "open_pct": 23.652173913043477, "offroute_v": 271.0, "offroute_pct": 11.782608695652174, "sku": 58, "route": "203RP35104", "name": "Ngô Văn Điệp", "ss": "SS - Lê Sỹ Hải", "group": "Presell", "target": 8382.0, "kpi_pct": 0.274397518492007}, {"v": 1743.0, "customers": 104, "orders": 129, "per_cust": 16.759615384615383, "per_order": 13.511627906976743, "open_v": 248.0, "open_pct": 14.228341939185313, "offroute_v": 254.0, "offroute_pct": 14.57257601835915, "sku": 65, "route": "203RP35105", "name": "Nguyễn Văn Chung", "ss": "SS - Lê Sỹ Hải", "group": "Presell", "target": 7423.0, "kpi_pct": 0.234810723427186}, {"v": 1445.0, "customers": 102, "orders": 133, "per_cust": 14.166666666666666, "per_order": 10.864661654135338, "open_v": 200.0, "open_pct": 13.84083044982699, "offroute_v": 163.0, "offroute_pct": 11.280276816608996, "sku": 59, "route": "203RP35102", "name": "Lê Hoàng Nhân", "ss": "SS - Lê Sỹ Hải", "group": "Presell", "target": 7410.0, "kpi_pct": 0.195006747638327}, {"v": 1878.208333333, "customers": 101, "orders": 133, "per_cust": 18.59612211220792, "per_order": 14.121867167917292, "open_v": 632.0, "open_pct": 33.649089336031, "offroute_v": 504.0, "offroute_pct": 26.83408390088548, "sku": 64, "route": "203RP35103", "name": "Vương Hoàng Thi", "ss": "SS - Lê Sỹ Hải", "group": "Presell", "target": 7226.0, "kpi_pct": 0.25992365531871}, {"v": 1624.0, "customers": 94, "orders": 113, "per_cust": 17.27659574468085, "per_order": 14.371681415929203, "open_v": 376.0, "open_pct": 23.15270935960591, "offroute_v": 221.0, "offroute_pct": 13.608374384236452, "sku": 62, "route": "203RP35110", "name": "Trần công minh", "ss": "SS - HCMP4SSVacant10", "group": "Presell", "target": 7000.0, "kpi_pct": 0.232}, {"v": 1274.0, "customers": 91, "orders": 104, "per_cust": 14.0, "per_order": 12.25, "open_v": 84.0, "open_pct": 6.593406593406594, "offroute_v": 195.0, "offroute_pct": 15.306122448979592, "sku": 64, "route": "203RP35106", "name": "Phan Công Tính", "ss": "SS - HCMP4SSVacant10", "group": "Presell", "target": 6160.0, "kpi_pct": 0.206818181818182}, {"v": 1522.0, "customers": 77, "orders": 95, "per_cust": 19.766233766233768, "per_order": 16.021052631578947, "open_v": 182.0, "open_pct": 11.957950065703022, "offroute_v": 501.0, "offroute_pct": 32.91721419185282, "sku": 59, "route": "203RP35107", "name": "Nguyễn Văn Tân", "ss": "SS - HCMP4SSVacant10", "group": "Presell", "target": 6110.0, "kpi_pct": 0.249099836333879}, {"v": 1079.0, "customers": 79, "orders": 89, "per_cust": 13.658227848101266, "per_order": 12.123595505617978, "open_v": 176.0, "open_pct": 16.311399443929563, "offroute_v": 23.0, "offroute_pct": 2.131603336422614, "sku": 66, "route": "203RP35109", "name": "Biện Văn Tài", "ss": "SS - HCMP4SSVacant10", "group": "Presell", "target": 5370.0, "kpi_pct": 0.200931098696462}, {"v": 1290.0, "customers": 89, "orders": 104, "per_cust": 14.49438202247191, "per_order": 12.403846153846153, "open_v": 129.0, "open_pct": 10.0, "offroute_v": 172.0, "offroute_pct": 13.333333333333334, "sku": 68, "route": "203RP35108", "name": "Dương Công Minh", "ss": "SS - HCMP4SSVacant10", "group": "Presell", "target": 5360.0, "kpi_pct": 0.240671641791045}, {"v": 187.0, "customers": 3, "orders": 3, "per_cust": 62.333333333333336, "per_order": 62.333333333333336, "open_v": 0.0, "open_pct": 0.0, "offroute_v": 187.0, "offroute_pct": 100.0, "sku": 27, "route": "203RAH0002", "name": "Trần Hữu Phúc", "ss": "AFH113_Trần Hữu Phúc", "group": "AFH Hunting", "target": 0.0, "kpi_pct": 0.0}], "cat": [{"k": "CSD", "v": 15091.0, "orders": 1080, "customers": 875}, {"k": "ENERGY", "v": 7467.0, "orders": 827, "customers": 721}, {"k": "WATER", "v": 6894.5, "orders": 608, "customers": 525}, {"k": "TEA", "v": 6022.708333333, "orders": 620, "customers": 558}, {"k": "SPO", "v": 1128.0, "orders": 348, "customers": 323}, {"k": "JUICE", "v": 423.0, "orders": 170, "customers": 163}, {"k": "JUICY MILK", "v": 110.0, "orders": 54, "customers": 51}, {"k": "COFFEE", "v": 2.0, "orders": 1, "customers": 1}, {"k": "POSM L2", "v": 0.0, "orders": 82, "customers": 82}], "brand": [{"k": "PEPSI", "v": 11282.0, "orders": 1010, "customers": 833}, {"k": "AQUAFINA", "v": 6867.0, "orders": 600, "customers": 518}, {"k": "STING", "v": 6581.0, "orders": 734, "customers": 654}, {"k": "TEA+", "v": 6022.708333333, "orders": 620, "customers": 558}, {"k": "MIRINDA", "v": 2329.5, "orders": 477, "customers": 418}, {"k": "7UP", "v": 1450.5, "orders": 365, "customers": 335}, {"k": "REVIVE", "v": 1128.0, "orders": 348, "customers": 323}, {"k": "BOSS", "v": 482.0, "orders": 181, "customers": 173}, {"k": "TWISTER", "v": 423.0, "orders": 170, "customers": 163}, {"k": "ROCKSTAR", "v": 406.0, "orders": 80, "customers": 72}], "seg": [{"k": "A", "v": 10198.0, "orders": 246, "customers": 171}, {"k": "C", "v": 9114.708333333, "orders": 342, "customers": 281}, {"k": "D", "v": 8361.0, "orders": 278, "customers": 190}, {"k": "B", "v": 7525.0, "orders": 304, "customers": 237}, {"k": "E", "v": 1939.5, "orders": 217, "customers": 187}], "urban": [{"k": "2 - RURAL", "v": 28246.208333333, "orders": 1005, "customers": 772}, {"k": "1 - URBAN", "v": 8882.0, "orders": 381, "customers": 293}, {"k": "3 - HIGHLAND", "v": 10.0, "orders": 1, "customers": 1}], "route": [{"k": "SPVBWholesale", "v": 16686.0, "orders": 167, "customers": 77}, {"k": "Presell", "v": 16594.208333333, "orders": 1193, "customers": 971}, {"k": "AFH Hunting", "v": 3858.0, "orders": 27, "customers": 18}], "sku": [{"k": "Aquafina Chai nhựa 500x24", "v": 4334.0, "orders": 456, "customers": 407}, {"k": "Pepsi Chai nhựa 390x24 Lốc 6", "v": 3844.0, "orders": 272, "customers": 245}, {"k": "Tea+ Trà Ô Long Chai nhựa 450x24 Lốc 6", "v": 3453.0, "orders": 332, "customers": 309}, {"k": "Pepsi Lon 320x24 Lốc 6 - TẾT", "v": 3408.0, "orders": 275, "customers": 254}, {"k": "Sting Dâu tây đỏ Chai nhựa 330x24 Lốc 6 Tray - Bao bì mới", "v": 2571.0, "orders": 282, "customers": 263}, {"k": "Sting Dâu tây đỏ Lon 320x24 Lốc 6 - TẾT", "v": 2099.0, "orders": 231, "customers": 225}, {"k": "Pepsi Chai nhựa 300x24 Lốc 6 Tray", "v": 1997.0, "orders": 214, "customers": 181}, {"k": "Pepsi Chai nhựa 1500 - 6 chai", "v": 1137.0, "orders": 314, "customers": 292}, {"k": "Tea+ Trà Ô Long Chai nhựa 1000x12 Lốc 6", "v": 1130.0, "orders": 163, "customers": 155}, {"k": "Aquafina Chai nhựa 355x24", "v": 1117.0, "orders": 53, "customers": 50}, {"k": "Tea+ Trà Ô Long Chai nhựa 320x24 Lốc 6", "v": 1105.0, "orders": 173, "customers": 164}, {"k": "Aquafina Chai nhựa 1500x12", "v": 1080.0, "orders": 211, "customers": 193}], "area": [{"k": "PX2770915074 - Xã Phước Thạnh", "v": 5083.0, "orders": 110, "customers": 92}, {"k": "PX2770917067 - Phường Trảng Bàng", "v": 5013.0, "orders": 245, "customers": 176}, {"k": "PX2770913096 - Xã Bến Cầu", "v": 4823.0, "orders": 191, "customers": 137}, {"k": "PX2770917068 - Phường An Tịnh", "v": 3772.0, "orders": 131, "customers": 112}, {"k": "PX2770915069 - Phường Gò Dầu", "v": 3722.0, "orders": 174, "customers": 147}, {"k": "PX2770915070 - Phường Gia Lộc", "v": 3700.0, "orders": 167, "customers": 132}, {"k": "PX2770913095 - Xã Long Thuận", "v": 3156.0, "orders": 136, "customers": 81}, {"k": "XH1709045 - Xã Phước Đông", "v": 2877.0, "orders": 16, "customers": 10}, {"k": "PX2770915073 - Xã Thạnh Đức", "v": 1860.208333333, "orders": 76, "customers": 64}, {"k": "PX2770915075 - Xã Truông Mít", "v": 932.0, "orders": 25, "customers": 19}], "alerts": {"open_v": 6728.0, "open_orders": 232, "offroute_orders": 199, "offroute_v": 13533.0, "offroute_pct": 36.43956078477162, "one_order": 818, "one_order_pct": 76.73545966228893, "one_order_v": 13853.208333333001, "new_outlets": 31, "km_qty": 65.0, "km_pct": 0.17502190578660723, "e_v": 1939.5, "e_pct": 5.222384404201918, "cancelled": 11}, "kpi": {"meta": {"as_of": "08/12/2026", "time_progress": 0.259259259259259}, "kpi": [{"name": "Vol LRB (thùng)", "target": 163000.0, "actual": 37138.208333333, "left": 125861.791666667, "pct": 0.227841768916153, "vs": -0.0314174903431059, "rating": "• Sát tiến độ"}, {"name": "ASO mua hàng", "target": 1907.0, "actual": 1066.0, "left": 841.0, "pct": 0.558993183009963, "vs": 0.299733923750704, "rating": "▲ Vượt tiến độ"}, {"name": "SDO1 Revive (KH)", "target": 874.0, "actual": 323.0, "left": 551.0, "pct": 0.369565217391304, "vs": 0.110305958132045, "rating": "▲ Vượt tiến độ"}, {"name": "SDO2 Tea+ các loại (KH)", "target": 464.0, "actual": 388.0, "left": 76.0, "pct": 0.836206896551724, "vs": 0.576947637292465, "rating": "▲ Vượt tiến độ"}, {"name": "Combo DE (KH)", "target": 952.0, "actual": 95.0, "left": 857.0, "pct": 0.0997899159663866, "vs": -0.159469343292873, "rating": "!! Chậm nhiều"}, {"name": "Club Silver — Vol LRB-AQF (thùng)", "target": 19969.0, "actual": 8054.0, "left": 11915.0, "pct": 0.403325153988682, "vs": 0.144065894729423, "rating": "▲ Vượt tiến độ"}, {"name": "Club Silver — ASO đạt LRB-AQF", "target": 689.0, "actual": 49.0, "left": 640.0, "pct": 0.0711175616835994, "vs": -0.18814169757566, "rating": "!! Chậm nhiều"}, {"name": "VIP — (1) Vol LRB-AQF (thùng)", "target": 71160.0, "actual": 16504.0, "left": 54656.0, "pct": 0.231928049465992, "vs": -0.0273312097932671, "rating": "• Sát tiến độ"}, {"name": "VIP — (2) Vol LON (thùng)", "target": 26550.0, "actual": 4268.0, "left": 22282.0, "pct": 0.16075329566855, "vs": -0.0985059635907093, "rating": "! Chậm"}, {"name": "VIP — ASO đạt (1)", "target": 153.0, "actual": 1.0, "left": 152.0, "pct": 0.0065359477124183, "vs": -0.252723311546841, "rating": "!! Chậm nhiều"}], "ss": [{"name": "TỔNG NPP", "target": 163000.0, "actual": 37138.208333333, "left": 125861.791666667, "pct": 0.227841768916153, "sdo1": 0.369565217391304, "sdo2": 0.836206896551724, "combo": 0.0997899159663866, "aso": 0.558993183009963, "silver": 0.403325153988682, "vip": 0.231928049465992}, {"name": "SS - Lê Sỹ Hải", "target": 39260.0, "actual": 9805.208333333, "left": 29454.791666667, "pct": 0.2497505943284, "sdo1": 0.381861575178998, "sdo2": 0.453846153846154, "combo": 0.107476635514019, "aso": 0.572486772486773, "silver": 0.399951686931315, "vip": 0.189398280802292}, {"name": "SS - HCMP4SSVacant10", "target": 30000.0, "actual": 6789.0, "left": 23211.0, "pct": 0.2263, "sdo1": 0.305483028720627, "sdo2": 1.27745664739884, "combo": 0.108167770419426, "aso": 0.508274231678487, "silver": 0.408874172185431, "vip": 0.213716814159292}, {"name": "SS - Hà Phi Long", "target": 76000.0, "actual": 16686.0, "left": 59314.0, "pct": 0.219552631578947, "sdo1": 0.513888888888889, "sdo2": 1.29032258064516, "combo": 0.0, "aso": 0.865168539325843, "silver": 0.0, "vip": 0.240253294540476}, {"name": "AFH113_Trần Hữu Phúc", "target": 17740.0, "actual": 3858.0, "left": 13882.0, "pct": 0.217474633596392, "sdo1": 0.0, "sdo2": 0.0, "combo": 0.0, "aso": 0.666666666666667, "silver": 0.0, "vip": 0.0}], "dcr": [{"name": "203RP35101 · Nguyễn Tăng Thái", "target": 8819.0, "actual": 2439.0, "left": 6380.0, "pct": 0.276561968477152, "sdo1": 0.390243902439024, "sdo2": 0.46, "combo": 0.0833333333333333, "aso": 0.582887700534759, "silver": 0.379856115107914, "vip": 0.2003300330033}, {"name": "203RP35102 · Lê Hoàng Nhân", "target": 7410.0, "actual": 1445.0, "left": 5965.0, "pct": 0.195006747638327, "sdo1": 0.404761904761905, "sdo2": 0.28, "combo": 0.0674157303370787, "aso": 0.53968253968254, "silver": 0.336397058823529, "vip": 0.103252032520325}, {"name": "203RP35103 · Vương Hoàng Thi", "target": 7226.0, "actual": 1878.208333333, "left": 5347.791666667, "pct": 0.25992365531871, "sdo1": 0.238095238095238, "sdo2": 0.32, "combo": 0.0412371134020619, "aso": 0.534391534391534, "silver": 0.36743119266055, "vip": 0.176984126984127}, {"name": "203RP35104 · Ngô Văn Điệp", "target": 8382.0, "actual": 2300.0, "left": 6082.0, "pct": 0.274397518492007, "sdo1": 0.529411764705882, "sdo2": 0.883333333333333, "combo": 0.222222222222222, "aso": 0.672043010752688, "silver": 0.524076147816349, "vip": 0.203092783505155}, {"name": "203RP35105 · Nguyễn Văn Chung", "target": 7423.0, "actual": 1743.0, "left": 5680.0, "pct": 0.234810723427186, "sdo1": 0.345238095238095, "sdo2": 0.24, "combo": 0.153846153846154, "aso": 0.556149732620321, "silver": 0.383980582524272, "vip": 0.233714285714286}, {"name": "203RP351D1 · Route NPP", "target": 0.0, "actual": 0.0, "left": 0.0, "pct": 0.0, "sdo1": 0.0, "sdo2": 0.0, "combo": 0.0, "aso": 0.0, "silver": 0.0, "vip": 0.0}, {"name": "203RSS0002 · Route SS Lẻ", "target": 0.0, "actual": 0.0, "left": 0.0, "pct": 0.0, "sdo1": 0.0, "sdo2": 0.0, "combo": 0.0, "aso": 0.0, "silver": 0.0, "vip": 0.0}, {"name": "203RP35106 · Phan Công Tính", "target": 6160.0, "actual": 1274.0, "left": 4886.0, "pct": 0.206818181818182, "sdo1": 0.416666666666667, "sdo2": 1.4375, "combo": 0.0561797752808989, "aso": 0.558282208588957, "silver": 0.37687074829932, "vip": 0.237777777777778}, {"name": "203RP35107 · Nguyễn Văn Tân", "target": 6110.0, "actual": 1522.0, "left": 4588.0, "pct": 0.249099836333879, "sdo1": 0.227848101265823, "sdo2": 0.857142857142857, "combo": 0.0, "aso": 0.435028248587571, "silver": 0.400892857142857, "vip": 0.209459459459459}, {"name": "203RP35108 · Dương Công Minh", "target": 5360.0, "actual": 1290.0, "left": 4070.0, "pct": 0.240671641791045, "sdo1": 0.304878048780488, "sdo2": 1.23684210526316, "combo": 0.128, "aso": 0.489010989010989, "silver": 0.438582677165354, "vip": 0.253125}, {"name": "203RP35109 · Biện Văn Tài", "target": 5370.0, "actual": 1079.0, "left": 4291.0, "pct": 0.200931098696462, "sdo1": 0.309859154929577, "sdo2": 1.4375, "combo": 0.141414141414141, "aso": 0.49375, "silver": 0.385185185185185, "vip": 0.118181818181818}, {"name": "203RP35110 · Trần công minh", "target": 7000.0, "actual": 1624.0, "left": 5376.0, "pct": 0.232, "sdo1": 0.278481012658228, "sdo2": 1.44444444444444, "combo": 0.466666666666667, "aso": 0.573170731707317, "silver": 0.436231884057971, "vip": 0.14375}, {"name": "203RWS0001 · WSR095_Nguyễn Thanh Tú", "target": 47000.0, "actual": 11941.0, "left": 35059.0, "pct": 0.254063829787234, "sdo1": 0.571428571428571, "sdo2": 1.44444444444444, "combo": 0.0, "aso": 0.843137254901961, "silver": 0.0, "vip": 0.28208046585495}, {"name": "203RWS0002 · WSR108_Nguyễn Trung Hiếu", "target": 29000.0, "actual": 4745.0, "left": 24255.0, "pct": 0.163620689655172, "sdo1": 0.433333333333333, "sdo2": 1.07692307692308, "combo": 0.0, "aso": 0.894736842105263, "silver": 0.0, "vip": 0.163728813559322}, {"name": "203RAH0001 · AFH113_Trần Hữu Phúc", "target": 17740.0, "actual": 3671.0, "left": 14069.0, "pct": 0.206933483652762, "sdo1": 0.0, "sdo2": 0.0, "combo": 0.0, "aso": 0.714285714285714, "silver": 0.0, "vip": 0.0}, {"name": "203RAH0002 · AFH113_Trần Hữu Phúc", "target": 0.0, "actual": 187.0, "left": 0.0, "pct": 0.0, "sdo1": 0.0, "sdo2": 0.0, "combo": 0.0, "aso": 0.5, "silver": 0.0, "vip": 0.0}]}};
 
 const nf = (v,d=0)=>Number(v).toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
 const fPct = v => nf(v,1)+'%';
@@ -320,7 +340,7 @@ document.getElementById('hPeriod').textContent =
 /* ---------- tabs ---------- */
 function show(name){
   document.querySelectorAll('#tabs .tab').forEach(b=>b.classList.toggle('on', b.dataset.tab===name));
-  ['npp','ss','cat','kpi'].forEach(k=>document.getElementById('tab-'+k).hidden = (k!==name));
+  ['npp','ss','dcr','cat','kpi'].forEach(k=>document.getElementById('tab-'+k).hidden = (k!==name));
   if(location.hash !== '#'+name) history.replaceState(null,'','#'+name);
 }
 document.getElementById('tabs').addEventListener('click', e=>{
@@ -338,7 +358,7 @@ function cardSet(elId, items){
 }
 function renderCards(){
   cardSet('cardsNpp', [
-    {lbl:'Thùng thực giao', val:nf(T.v), unit:'thùng', hint:'Đặt hàng '+nf(T.qty_order)+' thùng · giao '+fPct(T.fill_pct), dot:'#0b57d0'},
+    {lbl:'Thùng thực giao', val:nf(T.v), unit:'thùng', hint:'Gồm đơn Confirmed và Open · '+nf(A.open_v)+' thùng còn Open', dot:'#0b57d0'},
     {lbl:'Thùng / khách', val:nf(T.per_cust,1), unit:'thùng', hint:'Bình quân một khách mua trong kỳ', dot:'#00a3e0'},
     {lbl:'Thùng / đơn', val:nf(T.per_order,1), unit:'thùng', hint:'Quy mô đơn bình quân', dot:'#00b3a4'},
     {lbl:'Khách hàng mua', val:nf(T.customers), unit:'khách', hint:'Khách mới trong kỳ: '+A.new_outlets, dot:'#7b61ff'},
@@ -346,13 +366,25 @@ function renderCards(){
     {lbl:'Mặt hàng có bán', val:nf(T.sku), unit:'SKU', hint:'SKU phát sinh đơn trong kỳ', dot:'#e4002b'}
   ]);
 
+  const TP = DATA.kpi.meta.time_progress;
+  const vol = DATA.kpi.kpi.find(k=>k.name.startsWith('Vol'));
   cardSet('cardsSS', [
-    {lbl:'Số SS', val:nf(DATA.ss.length), unit:'người', hint:'Presell '+DATA.ss.filter(s=>s.type==='Presell').length+' · WS '+DATA.ss.filter(s=>s.type==='SPVBWholesale').length+' · AFH '+DATA.ss.filter(s=>s.type==='AFH Hunting').length, dot:'#0b57d0'},
-    {lbl:'Thùng / SS', val:nf(T.v/DATA.ss.length), unit:'thùng', hint:'Bình quân mỗi nhân viên', dot:'#00a3e0'},
-    {lbl:'Khách / SS', val:nf(T.customers/DATA.ss.length,1), unit:'khách', hint:'Độ phủ khách bình quân', dot:'#00b3a4'},
-    {lbl:'Thùng / khách', val:nf(T.per_cust,1), unit:'thùng', hint:'Bình quân toàn khu vực', dot:'#7b61ff'},
-    {lbl:'SS dưới 1.000 thùng', val:nf(DATA.ss.filter(s=>s.v<1000).length), unit:'người', hint:'Cần kiểm tra tuyến / năng suất', dot:'#f5a623'},
-    {lbl:'Trái tuyến', val:fPct(A.offroute_pct), unit:'thùng', hint:'Tỷ trọng sản lượng bán ngoài tuyến', dot:'#e4002b'}
+    {lbl:'Số SS', val:nf(DATA.ss.length), unit:'người', hint:'Mỗi SS phụ trách một nhóm tuyến', dot:'#0b57d0'},
+    {lbl:'Chỉ tiêu Vol NPP', val:nf(vol.target), unit:'thùng', hint:'Tổng chỉ tiêu tháng 12', dot:'#00a3e0'},
+    {lbl:'Thực đạt', val:nf(vol.actual), unit:'thùng', hint:fPct(vol.pct*100)+' chỉ tiêu', dot:'#00b3a4'},
+    {lbl:'Tiến độ thời gian', val:fPct(TP*100), unit:'', hint:'Số ngày làm việc đã qua', dot:'#7b61ff'},
+    {lbl:'SS đạt tiến độ', val:nf(DATA.ss.filter(x=>(x.kpi_pct||0) >= TP).length), unit:'người', hint:'Tính trên '+DATA.ss.length+' SS', dot:'#f5a623'},
+    {lbl:'Thùng / khách', val:nf(DATA.total.per_cust,1), unit:'thùng', hint:'Bình quân toàn NPP', dot:'#e4002b'}
+  ]);
+
+  const dcr = DATA.dcr.filter(r=>r.target);
+  cardSet('cardsDCR', [
+    {lbl:'Số DCR có chỉ tiêu', val:nf(dcr.length), unit:'tuyến', hint:'Trên '+DATA.dcr.length+' tuyến phát sinh đơn', dot:'#0b57d0'},
+    {lbl:'Vol bình quân / DCR', val:nf(dcr.reduce((a,b)=>a+b.v,0)/dcr.length), unit:'thùng', hint:'Trong kỳ 01–08/12', dot:'#00a3e0'},
+    {lbl:'DCR đạt tiến độ', val:nf(dcr.filter(x=>(x.kpi_pct||0) >= TP).length), unit:'tuyến', hint:'Tiến độ '+fPct(TP*100), dot:'#00b3a4'},
+    {lbl:'Cao nhất', val:nf(Math.max(...dcr.map(x=>x.v))), unit:'thùng', hint:dcr.slice().sort((a,b)=>b.v-a.v)[0].name, dot:'#7b61ff'},
+    {lbl:'Thấp nhất', val:nf(Math.min(...dcr.map(x=>x.v))), unit:'thùng', hint:dcr.slice().sort((a,b)=>a.v-b.v)[0].name, dot:'#f5a623'},
+    {lbl:'Trái tuyến', val:fPct(DATA.alerts.offroute_pct), unit:'thùng', hint:'Sản lượng bán ngoài tuyến', dot:'#e4002b'}
   ]);
 
   cardSet('cardsCat', [
@@ -368,7 +400,7 @@ function renderCards(){
 /* ---------- chips + alerts ---------- */
 function renderChips(){
   const items = [
-    {t:'Đơn Open chờ xác nhận', v:A.open_orders+' đơn', s:nf(A.open_qty)+' thùng đặt', ic:'⏳', bg:'#fdf3e3', fg:'#96660f'},
+    {t:'Đơn Open chờ xác nhận', v:A.open_orders+' đơn', s:nf(A.open_v)+' thùng đặt', ic:'⏳', bg:'#fdf3e3', fg:'#96660f'},
     {t:'Bán trái tuyến', v:fPct(A.offroute_pct), s:nf(A.offroute_v)+' thùng · '+A.offroute_orders+' đơn', ic:'⚠️', bg:'#fde8ec', fg:'#a81235'},
     {t:'Khách chỉ mua 1 đơn', v:nf(A.one_order), s:fPct(A.one_order_pct)+' số khách · '+nf(A.one_order_v)+' thùng', ic:'👤', bg:'#e8f0fe', fg:'#1a56b8'},
     {t:'Khách mới mở trong kỳ', v:nf(A.new_outlets), s:'nguồn: ngày mở mới', ic:'✨', bg:'#e6f6ec', fg:'#0f7a43'}
@@ -379,7 +411,7 @@ function renderChips(){
 }
 function alertsPanel(elId){
   const rows=[
-    {l:'Đơn Open chờ xác nhận', v:A.open_orders+' đơn · '+nf(A.open_qty)+' thùng', s:fPct(A.open_qty/T.v*100)+' so với thùng thực giao', p:'y'},
+    {l:'Đơn Open chờ xác nhận', v:A.open_orders+' đơn · '+nf(A.open_v)+' thùng', s:fPct(A.open_v/T.v*100)+' tổng Vol kỳ', p:'y'},
     {l:'Bán trái tuyến', v:A.offroute_orders+' đơn · '+nf(A.offroute_v)+' thùng', s:fPct(A.offroute_pct)+' sản lượng kỳ', p:'r'},
     {l:'Khách chỉ mua 1 đơn', v:nf(A.one_order)+' / '+nf(T.customers)+' khách', s:nf(A.one_order_v)+' thùng · '+fPct(A.one_order_pct)+' số khách', p:'r'},
     {l:'Hàng khuyến mại tặng kèm', v:nf(A.km_qty)+' thùng', s:fPct(A.km_pct)+' sản lượng', p:'n'},
@@ -453,13 +485,20 @@ function donut(elId, legId, items, total){
       <b>${fPct(total?it.v/total*100:0)}</b></div>`).join('');
 }
 function bars(elId, items, fmt, opts={}){
-  const max = Math.max(...items.map(i=>i.v),1);
-  document.getElementById(elId).innerHTML = items.map(it=>`
-    <div class="bar">
+  const max = opts.max || Math.max(...items.map(i=>i.v),1);
+  const TP = DATA.kpi.meta.time_progress*100;
+  document.getElementById(elId).innerHTML = items.map(it=>{
+    let bg='';
+    if(opts.band){
+      const c = it.v >= TP+5 ? 'linear-gradient(90deg,#12a150,#49d17f)' : (it.v >= TP-5 ? 'linear-gradient(90deg,#e8a020,#f6c65b)' : 'linear-gradient(90deg,#d03050,#f2698a)');
+      bg=`background:${c}`;
+    }
+    return `<div class="bar">
       <div class="nm" title="${it.k}">${it.k}</div>
-      <div class="tr"><div class="fl" style="width:${Math.max(it.v/max*100,1.5)}%"></div></div>
+      <div class="tr"><div class="fl" style="width:${Math.max(it.v/max*100,1.5)}%;${bg}"></div></div>
       <div class="vl">${fmt(it)}</div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 
 /* ---------- groups ---------- */
@@ -492,36 +531,64 @@ function coverage(){
     <div class="arow"><div><b>${r.l}</b></div><span class="pill ${r.p}">${r.v}</span></div>`).join('');
 }
 
-/* ---------- table ---------- */
+/* ---------- tables ---------- */
 let sortKey='v', sortDir=-1;
+function pctCell(v){ return v==null?'—':fPct(v*100); }
 function table(rows){
-  const cols = [
-    {k:'name', t:'Nhân viên', r:0},
-    {k:'type', t:'Kênh', r:0},
-    {k:'v', t:'Thùng', r:1, f:v=>nf(v)},
+  const cols=[
+    {k:'route', t:'Route', r:0},
+    {k:'name', t:'DCR', r:0},
+    {k:'group', t:'Nhóm', r:0},
+    {k:'target', t:'Vol target', r:1, f:v=>v?nf(v):'—'},
+    {k:'v', t:'Vol đạt', r:1, f:v=>nf(v)},
+    {k:'kpi_pct', t:'% Vol', r:1, f:(v)=>v==null?'—':fPct(v*100)},
     {k:'customers', t:'Khách', r:1, f:v=>nf(v)},
     {k:'orders', t:'Đơn', r:1, f:v=>nf(v)},
     {k:'per_cust', t:'Thùng/khách', r:1, f:v=>nf(v,1)},
-    {k:'per_order', t:'Thùng/đơn', r:1, f:v=>nf(v,1)},
-    {k:'fill_pct', t:'Giao/đặt', r:1, f:v=>fPct(v)},
     {k:'offroute_pct', t:'Trái tuyến', r:1, f:v=>fPct(v)}
   ];
-  const sorted=[...rows].sort((a,b)=> (typeof a[sortKey]==='string'
-      ? String(a[sortKey]).localeCompare(String(b[sortKey]))*sortDir
-      : (a[sortKey]-b[sortKey])*sortDir));
-  const head = cols.map(c=>`<th class="${c.r?'r':''}" data-k="${c.k}">${c.t}${sortKey===c.k?(sortDir<0?' ▾':' ▴'):''}</th>`).join('');
-  const body = sorted.map((s,i)=>`<tr class="${i<3?'top3':''}">
-      <td><span class="rank">${i+1}</span>${s.name}</td>
-      <td><span class="pill ${s.type==='SPVBWholesale'?'b':s.type==='AFH Hunting'?'y':'n'}">${s.type}</span></td>
-      ${cols.slice(2).map(c=>`<td class="r">${c.f(s[c.k])}</td>`).join('')}
+  const sorted=[...rows].sort((a,b)=>{
+    const A=a[sortKey], B=b[sortKey];
+    if(typeof A==='string'||typeof B==='string') return String(A).localeCompare(String(B))*sortDir;
+    return ((A||0)-(B||0))*sortDir;
+  });
+  const head=cols.map(c=>`<th class="${c.r?'r':''}" data-k="${c.k}">${c.t}${sortKey===c.k?(sortDir<0?' ▾':' ▴'):''}</th>`).join('');
+  const body=sorted.map((s,i)=>`<tr class="${i<3?'top3':''}">
+      <td>${s.route}</td><td>${s.name}</td>
+      <td><span class="pill ${s.group==='SPVBWholesale'?'b':s.group==='AFH Hunting'?'y':'n'}">${s.group==='SPVBWholesale'?'WS':(s.group==='Presell'?'Presell':'AFH')}</span></td>
+      ${cols.slice(3).map(c=>`<td class="r">${(c.k==='kpi_pct' && !s.target) ? '—' : c.f(s[c.k])}</td>`).join('')}
     </tr>`).join('');
   const tb=document.getElementById('tbl');
   tb.innerHTML=`<thead><tr>${head}</tr></thead><tbody>${body}</tbody>`;
   tb.querySelectorAll('th').forEach(th=>th.onclick=()=>{
     const k=th.dataset.k;
-    if(k===sortKey) sortDir*=-1; else {sortKey=k; sortDir = (k==='name'||k==='type')?1:-1;}
+    if(k===sortKey) sortDir*=-1; else {sortKey=k; sortDir=(k==='route'||k==='name'||k==='group')?1:-1;}
     table(rows);
   });
+}
+
+function supTable(rows){
+  const cols=[
+    {k:'name', t:'SS'},
+    {k:'target', t:'Vol target', f:v=>nf(v)},
+    {k:'v', t:'Vol đạt', f:v=>nf(v)},
+    {k:'kpi_pct', t:'% Vol', f:v=>v==null?'—':fPct(v*100)},
+    {k:'customers', t:'Khách', f:v=>nf(v)},
+    {k:'per_cust', t:'Thùng/khách', f:v=>nf(v,1)},
+    {k:'sdo1', t:'% SDO1', f:v=>v==null?'—':fPct(v*100)},
+    {k:'sdo2', t:'% SDO2', f:v=>v==null?'—':fPct(v*100)},
+    {k:'combo', t:'% Combo DE', f:v=>v==null?'—':fPct(v*100)},
+    {k:'aso', t:'% ASO', f:v=>v==null?'—':fPct(v*100)},
+    {k:'silver', t:'% Silver', f:v=>v==null?'—':fPct(v*100)},
+    {k:'vip', t:'% VIP (1)', f:v=>v==null?'—':fPct(v*100)}
+  ];
+  document.getElementById('supTbl').innerHTML =
+    '<thead><tr>'+cols.map((c,i)=>`<th class="${i?'r':''}">${c.t}</th>`).join('')+'</tr></thead><tbody>'+
+    rows.map(r=>'<tr>'+cols.map((c,i)=>{
+      if(i===0) return `<td><b>${r.name}</b></td>`;
+      const band = c.k==='kpi_pct' ? ` <span class="pill ${(r.kpi_pct||0)>=DATA.kpi.meta.time_progress+0.05?'g':((r.kpi_pct||0)>=DATA.kpi.meta.time_progress-0.05?'y':'r')}">${fPct((r.kpi_pct||0)*100)}</span>` : '';
+      return band ? `<td class="r">${band}</td>` : `<td class="r">${c.f(r[c.k])}</td>`;
+    }).join('')+'</tr>').join('')+'</tbody>';
 }
 
 /* ---------- target ---------- */
@@ -637,19 +704,23 @@ donut('catDonut','catLegend', DATA.cat.filter(c=>c.v>0), T.v);
 donut('routeDonut','routeLegend', DATA.route, T.v);
 donut('catDonut2','catLegend2', DATA.cat.filter(c=>c.v>0), T.v);
 bars('segBars', [...DATA.seg].sort((a,b)=>a.k.localeCompare(b.k)), i=>fPct(i.v/T.v*100));
-bars('ssRankNpp', DATA.ss.map(s=>({k:s.name, v:s.v})), i=>nf(i.v));
-bars('ssRankFull', DATA.ss.map(s=>({k:s.name, v:s.v})), i=>nf(i.v));
-bars('ssPerCust', [...DATA.ss].sort((a,b)=>b.per_cust-a.per_cust).map(s=>({k:s.name, v:s.per_cust})), i=>nf(i.v,1));
+bars('ssRankNpp', DATA.dcr.slice().sort((a,b)=>b.v-a.v).map(d=>({k:d.route+' · '+d.name, v:d.v})), i=>nf(i.v));
+bars('supVol', DATA.ss.map(s=>({k:s.name.replace('SS - ',''), v:s.v})), i=>nf(i.v));
+bars('supPct', DATA.ss.map(s=>({k:s.name.replace('SS - ',''), v:(s.kpi_pct||0)*100})), i=>fPct(i.v), {max:50, band:true});
+bars('dcrVol', DATA.dcr.slice().sort((a,b)=>b.v-a.v).map(d=>({k:d.route, v:d.v})), i=>nf(i.v));
+bars('dcrPct', DATA.dcr.filter(d=>d.target).sort((a,b)=>(b.kpi_pct||0)-(a.kpi_pct||0)).map(d=>({k:d.route, v:(d.kpi_pct||0)*100})), i=>fPct(i.v), {max:40, band:true});
+document.getElementById('supTp').textContent = fPct(DATA.kpi.meta.time_progress*100);
 bars('brandBars2', DATA.brand.filter(b=>b.v>0), i=>nf(i.v));
 bars('skuBars2', DATA.sku.filter(s=>s.v>0).slice(0,10), i=>nf(i.v));
 bars('areaBars2', DATA.area.filter(a=>a.v>0).map(a=>({k:a.k.split(' - ').pop(), v:a.v})), i=>nf(i.v));
 groups();
 coverage();
-table(DATA.ss);
+table(DATA.dcr);
+supTable(DATA.ss);
 
 renderKpi();
 const start = (location.hash||'#npp').slice(1);
-show(['npp','ss','cat','kpi'].includes(start)?start:'npp');
+show(['npp','ss','dcr','cat','kpi'].includes(start)?start:'npp');
 </script>
 
 </body>
