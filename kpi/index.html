@@ -594,8 +594,8 @@ function supTable(rows){
     {k:'kpi_pct', t:'% Vol', f:v=>v==null?'—':fPct(v*100)},
     {k:'customers', t:'Khách', f:v=>nf(v)},
     {k:'per_cust', t:'Thùng/khách', f:v=>nf(v,1)},
-    {k:'sdo1', t:'% SDO1', f:v=>v==null?'—':fPct(v*100)},
-    {k:'sdo2', t:'% SDO2', f:v=>v==null?'—':fPct(v*100)},
+    {k:'sdo1', t:'% SDO1 (Revive)', f:v=>v==null?'—':fPct(v*100)},
+    {k:'sdo2', t:'% SDO2 (Boss)', f:v=>v==null?'—':fPct(v*100)},
     {k:'combo', t:'% Combo DE', f:v=>v==null?'—':fPct(v*100)},
     {k:'aso', t:'% ASO', f:v=>v==null?'—':fPct(v*100)},
     {k:'silver', t:'% Silver', f:v=>v==null?'—':fPct(v*100)},
@@ -640,6 +640,9 @@ document.getElementById('btnPrint').addEventListener('click',()=>window.print())
 
 /* ---------- KPI tab ---------- */
 const K = DATA.kpi, TP = K.meta.time_progress;
+const prettyName = n => n
+  .replace('SDO1 Revive', 'SDO1 · Revive')
+  .replace('SDO2 Tea+ các loại', 'SDO2 · Boss tăng lực');
 function pctPill(v){
   if(v===null||v===undefined) return '<span class="pill n">—</span>';
   const cls = v+0.001 >= TP+0.05 ? 'g' : (v+0.001 >= TP-0.05 ? 'y' : 'r');
@@ -655,8 +658,8 @@ function renderKpi(){
     {lbl:'Vol LRB đạt chỉ tiêu', val:fPct(vol.pct*100), unit:'', hint:nf(vol.actual)+' / '+nf(vol.target)+' thùng · tiến độ thời gian '+fPct(TP*100), dot:'#0b57d0'},
     {lbl:'Còn lại tháng này', val:nf(vol.left), unit:'thùng', hint:'Còn '+fPct((1-vol.pct)*100)+' chỉ tiêu tháng', dot:'#00a3e0'},
     {lbl:'ASO mua hàng', val:fPct(aso.pct*100), unit:'', hint:nf(aso.actual)+' / '+nf(aso.target)+' ASO', dot:'#00b3a4'},
-    {lbl:'SDO1 Revive', val:fPct(s1.pct*100), unit:'', hint:nf(s1.actual)+' / '+nf(s1.target)+' khách', dot:'#7b61ff'},
-    {lbl:'SDO2 Tea+', val:fPct(s2.pct*100), unit:'', hint:nf(s2.actual)+' / '+nf(s2.target)+' khách', dot:'#f5a623'},
+    {lbl:'SDO1 · Revive', val:fPct(s1.pct*100), unit:'', hint:nf(s1.actual)+' / '+nf(s1.target)+' khách', dot:'#7b61ff'},
+    {lbl:'SDO2 · Boss tăng lực', val:fPct(s2.pct*100), unit:'', hint:nf(s2.actual)+' / '+nf(s2.target)+' khách', dot:'#f5a623'},
     {lbl:'Combo DE', val:fPct(de.pct*100), unit:'', hint:nf(de.actual)+' / '+nf(de.target)+' khách', dot:'#e4002b'}
   ]);
 
@@ -665,7 +668,7 @@ function renderKpi(){
   tb.innerHTML = `<thead><tr><th>KPI</th><th class="r">Chỉ tiêu</th><th class="r">Thực đạt</th>
       <th class="r">Còn lại</th><th class="r">% đạt</th><th>Đánh giá</th></tr></thead><tbody>` +
     K.kpi.map(k=>`<tr>
-      <td>${k.name}</td>
+      <td>${prettyName(k.name)}</td>
       <td class="r">${nf(k.target)}</td>
       <td class="r"><b>${nf(k.actual)}</b></td>
       <td class="r">${nf(k.left)}</td>
