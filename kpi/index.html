@@ -141,6 +141,8 @@ svg{display:block;width:100%;height:auto}
 .gbar{height:6px;background:#e8eef7;border-radius:4px;margin-top:8px;overflow:hidden}
 .gbar>div{height:100%;border-radius:4px}
 .bar{grid-template-columns:168px 1fr 78px}
+tr.grprow td{background:#eef4fc!important;font-weight:750;color:#0d2a47;border-top:1px solid #cfdcef;font-size:12.5px}
+tr.grprow td .tip{font-weight:500}
 @media(max-width:1080px){.grid3{grid-template-columns:1fr}}
 @media print{.tabs{display:none}}
 </style>
@@ -554,11 +556,27 @@ function table(rows){
     return ((A||0)-(B||0))*sortDir;
   });
   const head=cols.map(c=>`<th class="${c.r?'r':''}" data-k="${c.k}">${c.t}${sortKey===c.k?(sortDir<0?' ▾':' ▴'):''}</th>`).join('');
-  const body=sorted.map((s,i)=>`<tr class="${i<3?'top3':''}">
-      <td>${s.route}</td><td>${s.name}</td>
-      <td><span class="pill ${s.group==='SPVBWholesale'?'b':s.group==='AFH Hunting'?'y':'n'}">${s.group==='SPVBWholesale'?'WS':(s.group==='Presell'?'Presell':'AFH')}</span></td>
-      ${cols.slice(3).map(c=>`<td class="r">${(c.k==='kpi_pct' && !s.target) ? '—' : c.f(s[c.k])}</td>`).join('')}
+  // nhóm theo SS và chèn dòng tổng từng SS
+  const order=[];
+  const groups={};
+  sorted.forEach(r=>{ const g=r.ss||'Khác'; if(!groups[g]){groups[g]=[]; order.push(g);} groups[g].push(r); });
+  let body='';
+  order.forEach(g=>{
+    const rows=groups[g];
+    const sum=rows.reduce((a,r)=>({target:a.target+(r.target||0), v:a.v+r.v, customers:a.customers+r.customers,
+      orders:a.orders+r.orders, n:a.n+1}), {target:0,v:0,customers:0,orders:0,n:0});
+    const gpct = sum.target ? sum.v/sum.target : null;
+    const TPp = DATA.kpi.meta.time_progress;
+    const band = gpct==null ? 'n' : (gpct>=TPp+0.05?'g':(gpct>=TPp-0.05?'y':'r'));
+    body += `<tr class="grprow"><td colspan="${cols.length}">${g}
+        <span class="pill ${band}" style="margin-left:8px">${gpct==null?'—':fPct(gpct*100)}</span>
+        <span class="tip" style="margin-left:8px">tổng ${nf(sum.v)} / ${nf(sum.target)} thùng · ${nf(sum.customers)} khách · ${nf(sum.orders)} đơn · ${sum.n} DCR</span></td></tr>`;
+    body += rows.map(r=>`<tr>
+      <td style="padding-left:18px">${r.route}</td><td>${r.name}</td>
+      <td><span class="pill ${r.group==='SPVBWholesale'?'b':r.group==='AFH Hunting'?'y':'n'}">${r.group==='SPVBWholesale'?'WS':(r.group==='Presell'?'Presell':'AFH')}</span></td>
+      ${cols.slice(3).map(c=>`<td class="r">${(c.k==='kpi_pct' && !r.target) ? '—' : c.f(r[c.k])}</td>`).join('')}
     </tr>`).join('');
+  });
   const tb=document.getElementById('tbl');
   tb.innerHTML=`<thead><tr>${head}</tr></thead><tbody>${body}</tbody>`;
   tb.querySelectorAll('th').forEach(th=>th.onclick=()=>{
